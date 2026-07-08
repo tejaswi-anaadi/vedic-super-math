@@ -1,0 +1,138 @@
+/**
+ * Sūtra Kośa — canonical registry of the 16 sūtras and 13 sub-sūtras
+ * of Bharati Krishna Tirtha's Vedic Mathematics system.
+ *
+ * Names, order and meanings verified against the project source books:
+ *   • "Fundamental and Vedic Mathematics" (Sixteen Sutras / Thirteen Sub-Sutras tables)
+ *   • "Vedic Mathematics Fun" (Appendix C & D, derived from Bharati Krsna Tirthaji)
+ *
+ * The source PDFs print transliteration without diacritics (and with a few
+ * obvious OCR slips, noted below); IAST and Devanāgarī here are the standard
+ * scholarly forms of those same names.
+ */
+
+export const SUTRAS = [
+  { id: 'ekadhikena', n: 1,
+    deva: 'एकाधिकेन पूर्वेण', iast: 'Ekādhikena Pūrveṇa',
+    meaning: 'By one more than the previous one',
+    note: 'Also functions as a corollary of Nikhilaṁ.',
+    apps: 'Squaring numbers ending in 5; recurring decimals of 1/19-type fractions; divisibility.' },
+  { id: 'nikhilam', n: 2,
+    deva: 'निखिलं नवतश्चरमं दशतः', iast: 'Nikhilaṁ Navataścaramaṁ Daśataḥ',
+    meaning: 'All from 9 and the last from 10',
+    apps: 'Complements; subtraction from powers of ten; multiplication and division near a base.' },
+  { id: 'urdhva', n: 3,
+    deva: 'ऊर्ध्वतिर्यग्भ्याम्', iast: 'Ūrdhva-tiryagbhyām',
+    meaning: 'Vertically and crosswise',
+    apps: 'General multiplication of any numbers; division; square roots.' },
+  { id: 'paravartya', n: 4,
+    deva: 'परावर्त्य योजयेत्', iast: 'Parāvartya Yojayet',
+    meaning: 'Transpose and adjust (transpose and apply)',
+    apps: 'Division; simple, simultaneous, quadratic and higher equations.' },
+  { id: 'sunyam-samya', n: 5,
+    deva: 'शून्यं साम्यसमुच्चये', iast: 'Śūnyaṁ Sāmyasamuccaye',
+    meaning: 'When the samuccaya is the same, that samuccaya is zero',
+    apps: 'Special cases of equations solved by inspection.' },
+  { id: 'sunyam-anyat', n: 6,
+    deva: '(आनुरूप्ये) शून्यमन्यत्', iast: '(Ānurūpye) Śūnyamanyat',
+    meaning: 'If one is in ratio, the other one is zero',
+    apps: 'Special simultaneous equations.' },
+  { id: 'sankalana', n: 7,
+    deva: 'सङ्कलनव्यवकलनाभ्याम्', iast: 'Saṅkalana-vyavakalanābhyām',
+    meaning: 'By addition and by subtraction',
+    apps: 'HCF; special simultaneous linear equations.' },
+  { id: 'purana', n: 8,
+    deva: 'पूरणापूरणाभ्याम्', iast: 'Pūraṇāpūraṇābhyām',
+    meaning: 'By the completion or non-completion',
+    apps: 'Cubic and biquadratic equations.' },
+  { id: 'calana', n: 9,
+    deva: 'चलनकलनाभ्याम्', iast: 'Calana-kalanābhyām',
+    meaning: 'By calculus (differential)',
+    apps: 'Quadratic and higher equations; calculus methods.' },
+  { id: 'yavadunam', n: 10,
+    deva: 'यावदूनम्', iast: 'Yāvadūnam',
+    meaning: 'By the deficiency',
+    apps: 'Squaring and cubing numbers near a base.' },
+  { id: 'vyasti', n: 11,
+    deva: 'व्यष्टिसमष्टिः', iast: 'Vyaṣṭisamaṣṭiḥ',
+    meaning: 'Specific and general (part and whole)',
+    apps: 'Biquadratic equations.' },
+  { id: 'sesanyankena', n: 12,
+    deva: 'शेषाण्यङ्केन चरमेण', iast: 'Śeṣāṇyaṅkena Carameṇa',
+    meaning: 'The remainders by the last digit',
+    apps: 'Expressing fractions as decimals.' },
+  { id: 'sopantya', n: 13,
+    deva: 'सोपान्त्यद्वयमन्त्यम्', iast: 'Sopāntyadvayamantyam',
+    meaning: 'The ultimate and twice the penultimate',
+    apps: 'Special simple equations with fractions.' },
+  { id: 'ekanyunena', n: 14,
+    deva: 'एकन्यूनेन पूर्वेण', iast: 'Ekanyūnena Pūrveṇa',
+    meaning: 'By one less than the previous one',
+    note: 'Also functions as a corollary of Nikhilaṁ.',
+    apps: 'Multiplication by a multiplier consisting entirely of 9s.' },
+  { id: 'gunita', n: 15,
+    deva: 'गुणितसमुच्चयः', iast: 'Guṇitasamuccayaḥ',
+    meaning: 'The product of the sum is equal to the sum of the product',
+    apps: 'Checking factorisation of expressions.' },
+  { id: 'gunaka', n: 16,
+    deva: 'गुणकसमुच्चयः', iast: 'Guṇakasamuccayaḥ',
+    meaning: 'All the multipliers (the factors of the sum equal the sum of the factors)',
+    apps: 'Differentiation; verifying factors.' },
+];
+
+export const SUB_SUTRAS = [
+  { id: 'anurupyena', n: 1,
+    deva: 'आनुरूप्येण', iast: 'Ānurūpyeṇa',
+    meaning: 'Proportionately',
+    apps: 'Multiplication with working bases (sub-bases); cubing; division.' },
+  { id: 'sisyate', n: 2,
+    deva: 'शिष्यते शेषसंज्ञः', iast: 'Śiṣyate Śeṣasaṁjñaḥ',
+    meaning: 'The remainder remains constant' },
+  { id: 'adyamadyena', n: 3,
+    deva: 'आद्यमाद्येनान्त्यमन्त्येन', iast: 'Ādyamādyenāntyamantyena',
+    meaning: 'The first by the first and the last by the last',
+    apps: 'Factorisation; HCF.' },
+  { id: 'kevalaih', n: 4,
+    deva: 'केवलैः सप्तकं गुण्यात्', iast: 'Kevalaiḥ Saptakaṁ Guṇyāt',
+    meaning: 'For 7 the multiplicand is 143' },
+  { id: 'vestanam', n: 5,
+    deva: 'वेष्टनम्', iast: 'Veṣṭanam',
+    meaning: 'By osculation',
+    apps: 'Divisibility testing.' },
+  { id: 'yavadunam-tavadunam', n: 6,
+    deva: 'यावदूनं तावदूनम्', iast: 'Yāvadūnaṁ Tāvadūnam',
+    meaning: 'Lessen by the deficiency' },
+  { id: 'yavadunam-varganca', n: 7,
+    deva: 'यावदूनं तावदूनीकृत्य वर्गं च योजयेत्', iast: 'Yāvadūnaṁ Tāvadūnīkṛtya Vargaṁ ca Yojayet',
+    meaning: 'Whatever the deficiency, lessen by that amount and set up the square of that deficiency',
+    apps: 'Squaring numbers near a base.',
+    ocrNote: 'Printed in one source PDF as “Yavadunam Taradunikrtya” — an OCR slip for Tāvadūnīkṛtya.' },
+  { id: 'antyayordasake', n: 8,
+    deva: 'अन्त्ययोर्दशकेऽपि', iast: 'Antyayordaśake’pi',
+    meaning: 'When the last digits together total 10 and the previous part is exactly the same',
+    apps: 'Multiplying pairs like 43 × 47.' },
+  { id: 'antyayoreva', n: 9,
+    deva: 'अन्त्ययोरेव', iast: 'Antyayoreva',
+    meaning: 'Only the last terms',
+    ocrNote: 'Printed in one source PDF as “Antyayoteva” — an OCR slip for Antyayoreva.' },
+  { id: 'samuccayagunitah', n: 10,
+    deva: 'समुच्चयगुणितः', iast: 'Samuccayaguṇitaḥ',
+    meaning: 'The sum of the coefficients in the product' },
+  { id: 'lopanasthapanabhyam', n: 11,
+    deva: 'लोपनस्थापनाभ्याम्', iast: 'Lopanasthāpanābhyām',
+    meaning: 'By alternate elimination and retention' },
+  { id: 'vilokanam', n: 12,
+    deva: 'विलोकनम्', iast: 'Vilokanam',
+    meaning: 'By observation (by mere inspection)' },
+  { id: 'gunita-samuccaya-combo', n: 13,
+    deva: 'गुणितसमुच्चयः समुच्चयगुणितः', iast: 'Guṇitasamuccayaḥ Samuccayaguṇitaḥ',
+    meaning: 'The product of the sum of the coefficients in the factors equals the sum of the coefficients in the product' },
+];
+
+export function getSutra(id) {
+  return SUTRAS.find(s => s.id === id) || SUB_SUTRAS.find(s => s.id === id) || null;
+}
+
+export function isSubSutra(id) {
+  return SUB_SUTRAS.some(s => s.id === id);
+}

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Dev utility: seeds a demo learner so every view can be previewed instantly.
+     Visit /dev-seed.html once, then you land on the map with sample progress. -->
+<meta charset="utf-8">
+<script>
+if (localStorage.getItem('vsm.v1') && !confirm('Replace existing Vedic Super Math data on this browser with a demo learner?')) {
+  location.href = '/';
+  throw new Error('seed cancelled');
+}
+const mk = (band, n, acc, msBase) => {
+  const attempts = [];
+  for (let i = 0; i < n; i++) attempts.push({ c: Math.random() < acc, ms: msBase + Math.random() * 2000, band });
+  return attempts;
+};
+const db = {
+  currentId: 'pdemo',
+  profiles: {
+    pdemo: {
+      id: 'pdemo', name: 'Arjuna', createdAt: Date.now() - 6 * 864e5, lastSeen: Date.now(),
+      xp: 1240, sound: true,
+      daily: { lastDate: new Date(Date.now() - 864e5).toDateString(), streak: 5, doneToday: false },
+      techniques: {
+        complements: {
+          band: 2, maxBand: 3, attempts: mk(2, 20, 0.92, 3200), totalAttempts: 64, totalCorrect: 57,
+          bandMastery: [88, 74, 22, 0],
+          pb: { score: 14, acc: 93, bestStreak: 9, opm: 14, marks: Array.from({length: 14}, (_, i) => (i + 1) * 4000), at: Date.now() - 864e5 },
+        },
+        'nearbase-mult': {
+          band: 1, maxBand: 2, attempts: mk(1, 16, 0.8, 6500), totalAttempts: 31, totalCorrect: 24,
+          bandMastery: [76, 18, 0, 0], pb: null,
+        },
+        eleven: {
+          band: 1, maxBand: 1, attempts: mk(1, 8, 0.75, 4200), totalAttempts: 8, totalCorrect: 6,
+          bandMastery: [42, 0, 0, 0], pb: null,
+        },
+      },
+    },
+  },
+};
+const qs = new URLSearchParams(location.search);
+db.profiles.pdemo.theme = qs.get('theme') || 'bodha';
+localStorage.setItem('vsm.v1', JSON.stringify(db));
+const to = qs.get('to') || '#/';
+location.href = '/' + to;
+</script>

@@ -1,0 +1,13 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# local dev
+__pycache__/
+*.pyc
+*.log
+
+# no build artifacts — this project has no build step

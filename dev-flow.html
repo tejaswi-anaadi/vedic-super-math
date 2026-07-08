@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!-- Dev utility: end-to-end smoke test. Loads the real app in an iframe,
+     answers practice problems through the actual UI, and reports. -->
+<meta charset="utf-8">
+<body style="background:#111;color:#eee;font-family:monospace;">
+<pre id="out" style="font-size:20px;">running…</pre>
+<iframe id="fr" style="width:1200px;height:700px;border:1px solid #444;"></iframe>
+<script>
+const out = document.getElementById('out');
+const log = [];
+const say = (s) => { log.push(s); out.textContent = log.join('\n'); };
+
+// seed a learner
+localStorage.setItem('vsm.v1', JSON.stringify({
+  currentId: 'pflow',
+  profiles: { pflow: {
+    id: 'pflow', name: 'Flow', createdAt: Date.now(), lastSeen: Date.now(),
+    xp: 0, sound: false, techniques: {},
+    daily: { lastDate: null, streak: 0, doneToday: false },
+  } },
+}));
+
+const fr = document.getElementById('fr');
+fr.src = '/#/t/complements/practice';
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+async function waitFor(fn, ms = 8000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    try { const v = fn(); if (v) return v; } catch { /* not ready */ }
+    await sleep(60);
+  }
+  throw new Error('timeout waiting');
+}
+
+function computeAnswer(text) {
+  let m;
+  if ((m = text.match(/^(\d+)\s*×\s*(\d+)/))) return String(Number(m[1]) * Number(m[2]));
+  if ((m = text.match(/^(\d+)²/))) return String(Number(m[1]) ** 2);
+  if ((m = text.match(/^(\d+)\s*−\s*(\d+)/))) return String(Number(m[1]) - Number(m[2]));
+  if ((m = text.match(/^(\d+)\s*⟶\s*(\d+)/))) return String(Number(m[2]) - Number(m[1]));
+  throw new Error('unparsable: ' + text);
+}
+
+async function answerOne(doc, { sabotage = false } = {}) {
+  const prob = await waitFor(() => {
+    const p = doc.querySelector('.problem-text');
+    const inp = doc.querySelector('.answer-input');
+    return (p && inp && !inp.readOnly && p.textContent.includes('?')) ? p : null;
+  });
+  const input = doc.querySelector('.answer-input');
+  const correct = computeAnswer(prob.textContent.trim());
+  input.value = sabotage ? String(Number(correct) + 1) : correct;
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  const fb = await waitFor(() => {
+    const f = doc.querySelector('.feedback-line');
+    return f && (f.classList.contains('good') || f.classList.contains('bad')) ? f : null;
+  });
+  return fb.classList.contains('good');
+}
+
+(async () => {
+  try {
+    await waitFor(() => fr.contentDocument && fr.contentDocument.querySelector('.problem-text'));
+    const doc = fr.contentDocument;
+    say('practice view loaded ✓');
+
+    let good = 0;
+    for (let i = 0; i < 4; i++) {
+      const ok = await answerOne(doc);
+      if (ok) good++;
+      say(`problem ${i + 1}: answered ${ok ? 'correct ✓' : 'WRONG ✗'}`);
+      await waitFor(() => {
+        const inp = doc.querySelector('.answer-input');
+        return inp && !inp.readOnly && inp.value === '';
+      }, 5000);
+    }
+    // sabotage one to exercise the wrong-answer path
+    const okBad = await answerOne(doc, { sabotage: true });
+    say(`sabotaged problem judged: ${okBad ? 'UNEXPECTED PASS ✗' : 'rejected as wrong ✓'}`);
+    // wrong path requires Enter to advance
+    doc.querySelector('.answer-input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+
+    // xp must have grown
+    const db = JSON.parse(localStorage.getItem('vsm.v1'));
+    const xp = db.profiles.pflow.xp;
+    const rec = db.profiles.pflow.techniques.complements;
+    say(`xp earned: ${xp} ${xp > 0 ? '✓' : '✗'}`);
+    say(`attempts recorded: ${rec.totalAttempts} (correct ${rec.totalCorrect}) ${rec.totalAttempts === 5 ? '✓' : '✗'}`);
+
+    // arena pre-screen loads
+    fr.src = '/#/arena/sangama';
+    await waitFor(() => fr.contentDocument.querySelector('.arena-pre'));
+    say('arena pre-screen loaded ✓');
+    fr.contentDocument.querySelector('.arena-pre .btn.primary').click();
+    await waitFor(() => /[321]/.test(fr.contentDocument.querySelector('#app').textContent) &&
+      !fr.contentDocument.querySelector('.arena-pre'));
+    say('arena countdown started ✓');
+
+    const fails = log.filter(l => l.includes('✗')).length;
+    const verdict = (good === 4 && !okBad && xp > 0 && fails === 0) ? 'E2E_ALL_PASS' : 'E2E_FAIL';
+    say(verdict);
+    document.title = verdict;
+  } catch (e) {
+    say('E2E_ERROR: ' + e.message);
+    document.title = 'E2E_ERROR';
+  }
+})();
+</script>

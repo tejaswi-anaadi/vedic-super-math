@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<!-- Dev utility: property-tests every technique generator across all bands.
+     Open /dev-test.html — results land in the page body and document.title. -->
+<meta charset="utf-8">
+<body><pre id="out">running…</pre>
+<script type="module">
+import { TECHNIQUES } from './js/data/techniques.js';
+
+const N = 800;
+const errs = [];
+const check = (cond, tid, band, msg, p) => {
+  if (!cond) errs.push(`${tid} b${band}: ${msg} :: ${JSON.stringify({ text: p.text, answer: p.answer })}`);
+};
+
+for (const t of TECHNIQUES) {
+  for (let band = 1; band <= 4; band++) {
+    for (let i = 0; i < N; i++) {
+      let p;
+      try { p = t.gen(band); } catch (e) { errs.push(`${t.id} b${band}: gen threw ${e.message}`); break; }
+      const ans = Number(p.answer);
+      check(Number.isInteger(ans) && ans >= 0, t.id, band, 'answer not a non-negative integer', p);
+      check(Array.isArray(p.steps) && p.steps.length >= 2, t.id, band, 'missing steps', p);
+      check(p.steps.every(s => s.label && s.value !== undefined), t.id, band, 'malformed step', p);
+
+      const m = p.text.match(/^(\d+)\s*×\s*(\d+)$/);
+      if (m) {
+        const [a, b] = [Number(m[1]), Number(m[2])];
+        check(a * b === ans, t.id, band, `× answer wrong: ${a}×${b}=${a * b} got ${ans}`, p);
+      }
+      const sq = p.text.match(/^(\d+)²$/);
+      if (sq) {
+        const n = Number(sq[1]);
+        check(n * n === ans, t.id, band, `square wrong: ${n}²=${n * n} got ${ans}`, p);
+      }
+      const sub = p.text.match(/^(\d+)\s*−\s*(\d+)$/);
+      if (sub) check(Number(sub[1]) - Number(sub[2]) === ans, t.id, band, 'subtraction wrong', p);
+      const comp = p.text.match(/^(\d+)\s*⟶\s*(\d+)$/);
+      if (comp) check(Number(comp[2]) - Number(comp[1]) === ans, t.id, band, 'complement wrong', p);
+
+      // technique-specific guarantees
+      if (t.id === 'complements' && comp) {
+        check(Number(comp[1]) % 10 !== 0 || band === 1, t.id, band, 'trailing zero leaked', p);
+      }
+      if (t.id === 'square5' && sq) check(Number(sq[1]) % 10 === 5, t.id, band, 'not ending in 5', p);
+      if (t.id === 'antyayor' && m) {
+        const [a, b] = [m[1], m[2]];
+        check(a.slice(0, -1) === b.slice(0, -1), t.id, band, 'prefixes differ', p);
+        check(Number(a.at(-1)) + Number(b.at(-1)) === 10, t.id, band, 'last digits not 10', p);
+        check(Number(a.at(-1)) !== 5, t.id, band, 'ending-5 leaked into antyayor', p);
+      }
+      if (t.id === 'nines' && m) check(/^9+$/.test(m[2]), t.id, band, 'multiplier not all nines', p);
+      if (t.id === 'eleven' && m) check(m[2] === '11' || m[2] === '111', t.id, band, 'bad multiplier', p);
+      if (t.id === 'nearbase-mult' && m) {
+        const [a, b] = [Number(m[1]), Number(m[2])];
+        const near = x => [100, 1000].some(B => Math.abs(x - B) <= 31);
+        check(near(a) && near(b), t.id, band, 'not near a base', p);
+      }
+      if (t.id === 'yavadunam' && sq) {
+        const n = Number(sq[1]);
+        check([100, 1000].some(B => Math.abs(n - B) <= 16), t.id, band, 'too far from base', p);
+      }
+      // the final step must contain/end with the answer
+      const lastVal = String(p.steps.at(-1).value);
+      check(lastVal.includes(p.answer), t.id, band, `last step lacks answer (${lastVal})`, p);
+    }
+  }
+}
+
+const summary = errs.length === 0
+  ? `ALL_PASS ${TECHNIQUES.length} techniques × 4 bands × ${N}`
+  : `FAILURES ${errs.length}\n` + errs.slice(0, 25).join('\n');
+document.getElementById('out').textContent = summary;
+document.title = errs.length === 0 ? 'ALL_PASS' : `FAIL_${errs.length}`;
+</script>
