@@ -65,12 +65,137 @@ export function currentProfile() {
 
 function refreshDaily(p) {
   const today = new Date().toDateString();
+  // sādhanā "done" flag is per calendar day
+  if (p.daily.doneDate !== undefined) p.daily.doneToday = p.daily.doneDate === today;
+  else if (p.daily.lastDate !== today) p.daily.doneToday = false;
   if (p.daily.lastDate !== today) {
     // a missed day breaks the streak (one-day grace: yesterday keeps it)
     const yesterday = new Date(Date.now() - 864e5).toDateString();
     if (p.daily.lastDate !== yesterday && p.daily.lastDate !== null) p.daily.streak = 0;
-    p.daily.doneToday = false;
   }
+}
+
+/* ---------------- days, daily goal, streak ---------------- */
+
+export const dayKey = (d = new Date()) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export const GOALS = [
+  { xp: 30, name: 'Easy', hint: 'about 5 minutes' },
+  { xp: 60, name: 'Steady', hint: 'about 10 minutes' },
+  { xp: 120, name: 'Serious', hint: 'about 20 minutes' },
+  { xp: 200, name: 'Intense', hint: '30 minutes or more' },
+];
+
+export function dailyGoal(p) { return p.goal || 60; }
+export function setDailyGoal(p, xp) { p.goal = xp; save(); }
+export function xpToday(p) { return (p.log && p.log[dayKey()]) || 0; }
+
+/** The streak counts any day the learner reaches the daily goal
+    (or completes the daily practice). Once per calendar day. */
+function bumpStreak(p) {
+  const today = new Date().toDateString();
+  if (p.daily.lastDate === today) return false;
+  const yesterday = new Date(Date.now() - 864e5).toDateString();
+  p.daily.streak = p.daily.lastDate === yesterday ? p.daily.streak + 1 : 1;
+  p.daily.lastDate = today;
+  p.daily.best = Math.max(p.daily.best || 0, p.daily.streak);
+  return true;
+}
+
+export function streakCountedToday(p) {
+  return p.daily.lastDate === new Date().toDateString();
+}
+
+/** Last `n` days, oldest first: [{key, label, xp, active, today}] */
+export function recentDays(p, n = 7) {
+  const out = [];
+  const log = p.log || {};
+  // days covered by the current streak count as active even if they
+  // pre-date XP logging (older profiles)
+  const last = p.daily.lastDate ? new Date(p.daily.lastDate) : null;
+  for (let i = n - 1; i >= 0; i--) {
+    const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i);
+    const key = dayKey(d);
+    const xp = log[key] || 0;
+    let inStreak = false;
+    if (last && p.daily.streak > 0) {
+      const l = new Date(last); l.setHours(12, 0, 0, 0);
+      const diff = Math.round((l - d) / 864e5);
+      inStreak = diff >= 0 && diff < p.daily.streak;
+    }
+    out.push({
+      key, xp, today: i === 0,
+      label: ['S', 'M', 'T', 'W', 'T', 'F', 'S'][d.getDay()],
+      active: inStreak || xp >= dailyGoal(p),
+    });
+  }
+  return out;
+}
+
+const emit = (name, detail) => {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(name, { detail }));
+};
+
+/** The single door through which all XP enters. Logs it against today,
+    advances the streak when the daily goal is reached, and announces
+    level-ups and goal completion to the UI. */
+export function grantXp(p, amount) {
+  if (!amount || amount <= 0) return 0;
+  const lvBefore = levelOf(p).idx;
+  const goal = dailyGoal(p);
+  const before = xpToday(p);
+  p.xp += amount;
+  p.log = p.log || {};
+  p.log[dayKey()] = before + amount;
+  let goalHit = false;
+  if (before < goal && before + amount >= goal) { goalHit = true; bumpStreak(p); }
+  save();
+  emit('vsm:xp', { amount });
+  if (goalHit) emit('vsm:goal', { streak: p.daily.streak });
+  const lvAfter = levelOf(p);
+  if (lvAfter.idx > lvBefore) emit('vsm:levelup', { level: lvAfter });
+  return amount;
+}
+
+/* ---------------- the five-step loop per technique ---------------- */
+
+export const LOOP = ['learn', 'canvas', 'practice', 'play', 'arena'];
+
+/** Which steps of the loop this learner has completed for a technique.
+    Older profiles have no explicit record, so sensible steps are
+    inferred from their practice history. */
+export function stepsOf(p, tid) {
+  const r = p.techniques[tid];
+  if (!r) return {};
+  const s = {};
+  if (r.totalAttempts > 0) { s.learn = true; s.canvas = true; }
+  if (r.totalAttempts >= 5) s.practice = true;
+  if (r.pb) s.arena = true;
+  return { ...s, ...(r.steps || {}) };
+}
+
+export function nextStep(p, tid) {
+  const s = stepsOf(p, tid);
+  return LOOP.find(k => !s[k]) || null;
+}
+
+/** Marks a step complete. Returns true the first time. */
+export function markStep(p, tid, step) {
+  const r = techRecord(p, tid);
+  const had = !!stepsOf(p, tid)[step];
+  r.steps = r.steps || {};
+  if (!r.steps[step]) { r.steps[step] = Date.now(); r.lastSeen = r.lastSeen || Date.now(); save(); }
+  if (!had) emit('vsm:step', { tid, step });
+  return !had;
+}
+
+/* ---------------- lifetime counters (for achievements) ---------------- */
+
+export function bumpStat(p, key, value = 1, mode = 'sum') {
+  p.stats = p.stats || {};
+  const cur = p.stats[key] || 0;
+  p.stats[key] = mode === 'max' ? Math.max(cur, value) : cur + value;
 }
 
 /* ---------------- technique records ---------------- */
@@ -127,9 +252,9 @@ export function recordAttempt(p, tid, band, correct, ms, streak, inArena = false
   if (correct) {
     const streakMult = 1 + 0.1 * Math.min(streak, 10);
     xp = Math.round((inArena ? 10 + band * 5 : 8 + band * 4) * streakMult);
-    p.xp += xp;
   }
   save();
+  if (xp) grantXp(p, xp);
   return xp;
 }
 
@@ -199,7 +324,7 @@ export function levelOf(p) {
   return { ...lv, next, idx: LEVELS.indexOf(lv) + 1 };
 }
 
-export function addXp(p, amount) { p.xp += amount; save(); }
+export function addXp(p, amount) { grantXp(p, amount); }
 
 /* ---------------- daily sādhanā ---------------- */
 
@@ -207,11 +332,10 @@ export function completeDaily(p) {
   const today = new Date().toDateString();
   if (p.daily.doneToday) return false;
   p.daily.doneToday = true;
-  const yesterday = new Date(Date.now() - 864e5).toDateString();
-  p.daily.streak = (p.daily.lastDate === yesterday || p.daily.lastDate === today) ? p.daily.streak + 1 : 1;
-  p.daily.lastDate = today;
-  p.xp += 50;
+  p.daily.doneDate = today;
+  bumpStreak(p);
   save();
+  grantXp(p, 50);
   return true;
 }
 
@@ -227,8 +351,8 @@ export function dailyPicks(p, count = 3) {
 export function toggleSound(p) { p.sound = !p.sound; save(); return p.sound; }
 
 export const THEMES = [
-  { id: 'bodha', name: 'Bodha', hint: 'the board, by day', sw: ['#f7f2e7', '#17121f', '#ffb703'] },
-  { id: 'ratri', name: 'Rātri', hint: 'the board, by night', sw: ['#1c1726', '#f4eee1', '#ffb703'] },
+  { id: 'bodha', name: 'Light', hint: 'Bodha · day', sw: ['#fbfaf7', '#ffffff', '#4f46e5', '#f59e0b'] },
+  { id: 'ratri', name: 'Dark', hint: 'Rātri · night', sw: ['#121019', '#1c1926', '#8b85ff', '#fbbf24'] },
 ];
 
 export function setTheme(p, id) { p.theme = id; save(); }

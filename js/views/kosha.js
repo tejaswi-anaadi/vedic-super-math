@@ -1,52 +1,69 @@
 /**
- * Sūtra Kośa — the reference shelf. All sixteen sūtras and thirteen
- * sub-sūtras, with the techniques each one governs in this app.
+ * Library — the Sūtra Kośa. All sixteen sūtras and thirteen sub-sūtras,
+ * searchable, with the techniques each one governs in this app.
+ * Names, order and meanings come straight from data/sutras.js.
  */
 
 import { el } from '../engine/util.js';
 import { SUTRAS, SUB_SUTRAS } from '../data/sutras.js';
 import { TECHNIQUES } from '../data/techniques.js';
+import { icon } from '../ui/icons.js';
+
+const fold = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function mountKosha(container) {
-  const head = el('div', { style: 'max-width:720px;margin:26px auto 0;' },
-    el('div', { class: 'eyebrow' }, 'sūtra kośa · सूत्रकोश'),
-    el('h1', { style: 'font-size:34px;font-weight:350;margin-top:6px;' }, 'The Sixteen Threads'),
-    el('p', { class: 'muted', style: 'margin-top:10px;' },
-      'The sūtras of Bharati Krishna Tirtha’s Vedic Mathematics — sixteen aphorisms and thirteen sub-sūtras. ',
-      'Names, order and meanings follow the source books of this project ',
-      el('em', {}, '(Fundamental & Vedic Mathematics; Vedic Mathematics Fun, App. C–D)'),
-      '. Techniques playable in this app are linked under their governing sūtra.'),
-    el('p', { class: 'tiny muted', style: 'margin-top:8px;' },
-      'The source PDFs print the names without diacritics; the IAST and Devanāgarī shown here are the standard forms of those same names. Two OCR slips in the printed lists are noted where they occur.'));
+  let set = 'sutras', query = '';
 
-  function section(title, items) {
-    const grid = el('div', { class: 'kosha-grid' });
-    for (const s of items) {
-      const used = TECHNIQUES.filter(t => t.sutraId === s.id);
-      grid.append(el('div', { class: 'card tight kosha-item' },
-        el('div', { class: 'num' }, String(s.n)),
-        el('div', { style: 'flex:1;' },
-          el('div', { class: 'deva' }, s.deva),
-          el('div', { class: 'iast' }, s.iast),
-          el('div', { class: 'meaning' }, `“${s.meaning}”`),
-          s.apps ? el('div', { class: 'tiny muted', style: 'margin-top:5px;' }, s.apps) : null,
-          s.note ? el('div', { class: 'tiny muted', style: 'margin-top:3px;font-style:italic;' }, s.note) : null,
-          s.ocrNote ? el('div', { class: 'flag-note' }, s.ocrNote) : null,
-          used.length ? el('div', { class: 'uses' },
-            used.map(t => el('span', {
-              class: 'use-pill', onclick: () => { location.hash = `#/t/${t.id}`; },
-            }, `▸ ${t.title}`))) : null)));
-    }
-    return el('div', { style: 'margin-top:34px;' },
-      el('h2', { style: 'font-size:22px;font-weight:400;color:var(--gold-bright);' }, title), grid);
+  const head = el('div', { class: 'page-head' },
+    el('div', { class: 'eyebrow' }, 'Sūtra Kośa · सूत्रकोश'),
+    el('h1', { style: 'margin-top:6px;' }, 'The sūtra library'),
+    el('p', { style: 'max-width:680px;' },
+      'The sixteen sūtras and thirteen sub-sūtras of Bharati Krishna Tirtha’s Vedic Mathematics. Tap a technique to start learning it.'));
+
+  const input = el('input', { type: 'search', placeholder: 'Search by name, meaning or technique', 'aria-label': 'search the library' });
+  const segSutra = el('button', { onclick: () => { set = 'sutras'; render(); } }, 'Sūtras', el('span', { class: 'count' }, String(SUTRAS.length)));
+  const segSub = el('button', { onclick: () => { set = 'subs'; render(); } }, 'Sub-sūtras', el('span', { class: 'count' }, String(SUB_SUTRAS.length)));
+  const toolbar = el('div', { class: 'toolbar' },
+    el('div', { class: 'search' }, el('span', { class: 'icon', html: icon('search') }), input),
+    el('div', { class: 'seg', role: 'tablist' }, segSutra, segSub));
+
+  const grid = el('div', { class: 'kosha-grid' });
+  const foot = el('p', { class: 'tiny faint', style: 'margin:26px auto 0;text-align:center;max-width:620px;' },
+    'Names, order and meanings follow the source books of this project (Fundamental & Vedic Mathematics; Vedic Mathematics Fun, App. C–D). ',
+    'The sources print the names without diacritics; the IAST and Devanāgarī shown are the standard forms of the same names. ',
+    'If you find a discrepancy with the source texts, it is ours to correct.');
+
+  function card(s) {
+    const used = TECHNIQUES.filter(t => t.sutraId === s.id);
+    return el('div', { class: 'card tight kosha-item' },
+      el('div', { class: 'num' }, String(s.n)),
+      el('div', { style: 'flex:1;min-width:0;' },
+        el('div', { class: 'deva' }, s.deva),
+        el('div', { class: 'iast' }, s.iast),
+        el('div', { class: 'meaning' }, `“${s.meaning}”`),
+        s.apps ? el('div', { class: 'tiny faint', style: 'margin-top:6px;' }, s.apps) : null,
+        s.note ? el('div', { class: 'tiny faint', style: 'margin-top:3px;font-style:italic;' }, s.note) : null,
+        s.ocrNote ? el('div', { class: 'flag-note' }, s.ocrNote) : null,
+        used.length ? el('div', { class: 'uses' },
+          used.map(t => el('button', { class: 'use-pill', onclick: () => { location.hash = `#/t/${t.id}`; } },
+            t.title, el('span', { class: 'icon', html: icon('chevRight') })))) : null));
   }
 
-  container.append(head,
-    el('div', { style: 'max-width:760px;margin:0 auto;' },
-      section('The Sixteen Sūtras', SUTRAS),
-      section('The Thirteen Sub-Sūtras', SUB_SUTRAS),
-      el('p', { class: 'tiny muted', style: 'margin:30px 0 0;text-align:center;' },
-        'Carried with care. If you find any discrepancy with the source texts, it is ours to correct — the tradition deserves exactness.')));
+  function render() {
+    segSutra.className = set === 'sutras' ? 'is-active' : '';
+    segSub.className = set === 'subs' ? 'is-active' : '';
+    const q = fold(query.trim());
+    // a search looks across both lists so nothing is hidden behind a tab
+    const pool = q ? [...SUTRAS, ...SUB_SUTRAS] : (set === 'sutras' ? SUTRAS : SUB_SUTRAS);
+    const items = pool.filter(s => !q ||
+      fold(`${s.iast} ${s.meaning} ${s.apps || ''} ${s.deva}`).includes(q) ||
+      TECHNIQUES.some(t => t.sutraId === s.id && fold(t.title).includes(q)));
+    grid.replaceChildren(...items.map(card));
+    if (!items.length) grid.replaceChildren(el('div', { class: 'empty', style: 'grid-column:1/-1;' }, `Nothing matches “${query.trim()}”.`));
+  }
+  input.addEventListener('input', () => { query = input.value; render(); });
 
+  container.append(head, toolbar, grid, foot);
+  render();
   return { destroy() {} };
 }

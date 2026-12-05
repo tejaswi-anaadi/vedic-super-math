@@ -11,6 +11,7 @@ import { chimeCorrect, chimeWrong, chimeLevel, tickArena } from '../engine/audio
 import { TECHNIQUES } from '../data/techniques.js';
 import { hamsaEl } from '../ui/hamsa.js';
 import { questEvent } from '../engine/quests.js';
+import { icon } from '../ui/icons.js';
 
 const DURATION = 60_000;
 
@@ -31,18 +32,18 @@ export function mountArena(container, { tech = null, profile }) {
     wrap.replaceChildren(
       el('div', { class: 'arena-pre' },
         swan,
-        el('div', { class: 'eyebrow' }, mixed ? 'Saṅgama — the confluence' : 'the arena'),
-        el('h2', {}, mixed ? 'All techniques, one minute' : `${tech.title} · one minute`),
+        el('div', { class: 'eyebrow' }, mixed ? 'Saṅgama arena · every technique' : 'One-minute race'),
+        el('h2', {}, mixed ? 'All techniques, one minute' : `${tech.title} in 60 seconds`),
         el('p', { class: 'muted', style: 'max-width:430px;margin:0 auto;' },
-          pb ? 'Your ghost is waiting on the second lane — yesterday-you, replayed in real time. Outfly it.'
+          pb ? 'Your ghost is on the second lane — your best run, replayed in real time. Beat it.'
              : mixed ? 'Problems flow from every technique, leaning toward the ones that need you most.'
                      : 'Answer as many as you can. Wrong answers break your streak, never your run.'),
         el('div', { class: 'arena-stats-row' },
-          statTile(pb ? String(pb.score) : '—', 'ghost’s score'),
+          statTile(pb ? String(pb.score) : '—', 'your best'),
           statTile(pb ? `${pb.bestStreak}×` : '—', 'best streak'),
           statTile(pb ? `${pb.acc}%` : '—', 'accuracy')),
-        el('button', { class: 'btn primary', style: 'margin-top:6px;font-size:18px;padding:16px 38px;', onclick: countdown },
-          pb ? '🏁 Race your ghost' : '🏁 First flight')));
+        el('button', { class: 'btn primary large', onclick: countdown },
+          el('span', { class: 'icon btn-ico', html: icon('flag') }), pb ? 'Race your ghost' : 'Start the race')));
   }
 
   function statTile(v, l) {
@@ -96,7 +97,7 @@ export function mountArena(container, { tech = null, profile }) {
     const track = el('div', { class: 'race-track' },
       el('div', { class: 'race-lane you' }), el('div', { class: 'race-lane ghost' }),
       youRunner, ghostRunner,
-      el('span', { class: 'race-label' }, pb ? `ghost · ${pb.score}` : 'first flight'));
+      el('span', { class: 'race-label' }, pb ? `ghost · ${pb.score}` : 'first run'));
 
     const probText = el('div', { class: 'problem-text' });
     const probSub = el('div', { class: 'problem-sub' });
@@ -105,7 +106,7 @@ export function mountArena(container, { tech = null, profile }) {
     });
     const numpad = el('div', { class: 'numpad' },
       ['7', '8', '9', '4', '5', '6', '1', '2', '3', '⌫', '0', 'GO'].map(k =>
-        el('button', { class: /[⌫]|GO/.test(k) ? 'action' : '', onclick: () => press(k) }, k)));
+        el('button', { class: k === 'GO' ? 'action go' : k === '⌫' ? 'action' : '', onclick: () => press(k) }, k === 'GO' ? 'Enter' : k)));
 
     const sky = el('div', { class: 'problem-sky' }, probText, probSub);
     const probCard = el('div', { class: 'card problem-card' }, sky,
@@ -120,7 +121,7 @@ export function mountArena(container, { tech = null, profile }) {
     function showProblem() {
       probText.innerHTML = `${problem.text} <span class="q">= ?</span>`;
       probSub.textContent = problem.sub || '';
-      sky.style.background = curTech.color;
+      sky.style.setProperty('--tc', curTech.color);
       input.value = ''; input.className = 'answer-input'; input.readOnly = false;
       input.focus();
     }
@@ -134,7 +135,7 @@ export function mountArena(container, { tech = null, profile }) {
     }
 
     function renderCombo() {
-      comboEl.textContent = streak >= 2 ? `🔥 ${streak}×` : '';
+      comboEl.innerHTML = streak >= 2 ? `${icon('flameFill')}${streak}×` : '';
       comboEl.className = `combo-flame ${streak >= 8 ? 'blazing' : streak >= 5 ? 'hot' : ''}`;
       glowEl.classList.toggle('on', streak >= 5);
     }
@@ -206,6 +207,7 @@ export function mountArena(container, { tech = null, profile }) {
     const isPB = score > 0 && savePB(profile, arenaId, run);
     questEvent(profile, 'arena_score', score);
     questEvent(profile, 'best_streak', bestStreak);
+    if (attempts > 0) window.dispatchEvent(new CustomEvent('vsm:arenadone', { detail: { tid: arenaId, score } }));
     if (isPB) { chimeLevel(); rangoliRain({ bursts: 6 }); }
 
     const seal = el('div', { class: 'mudra-seal' }, '0');
@@ -214,17 +216,17 @@ export function mountArena(container, { tech = null, profile }) {
 
     wrap.replaceChildren(
       el('div', { class: 'arena-result' },
-        el('div', { class: 'eyebrow' }, 'the run is complete'),
-        el('h2', {}, isPB ? 'A new personal best!' : score === 0 ? 'The arena will wait' : 'Well flown'),
+        el('div', { class: 'eyebrow' }, 'Race complete'),
+        el('h2', {}, isPB ? 'New personal best!' : score === 0 ? 'Give it another go' : 'Good run'),
         seal,
-        isPB ? el('div', { class: 'pb-banner' }, '🦢 Your ghost just grew faster') : swan,
+        isPB ? el('div', { class: 'pb-banner' }, el('span', { class: 'icon', html: icon('trophy') }), 'Your ghost just got faster') : swan,
         el('div', { class: 'arena-stats-row' },
           statTile(`${acc}%`, 'accuracy'),
           statTile(`${bestStreak}×`, 'best streak'),
           statTile(`+${xpTotal}`, 'xp earned')),
-        el('div', { style: 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px;' },
-          el('button', { class: 'btn primary', onclick: () => { wrap.replaceChildren(); showPre(); } }, '🏁 Rematch'),
-          el('button', { class: 'btn ghosty', onclick: () => { location.hash = '#/'; } }, 'Back to the path'))));
+        el('div', { class: 'btn-row', style: 'margin-top:6px;' },
+          el('button', { class: 'btn primary', onclick: () => { wrap.replaceChildren(); showPre(); } }, 'Race again'),
+          el('button', { class: 'btn ghosty', onclick: () => { location.hash = mixed ? '#/' : `#/t/${tech.id}/practice`; } }, mixed ? 'Back to Learn' : 'Back to practice'))));
     countUp(seal, score, { ms: 900 });
   }
 

@@ -11,6 +11,7 @@ import { classifyError, quickNote } from '../engine/insight.js';
 import { questEvent } from '../engine/quests.js';
 import { chimeCorrect, chimeWrong, chimeLevel } from '../engine/audio.js';
 import { hamsaEl } from '../ui/hamsa.js';
+import { icon } from '../ui/icons.js';
 
 const WAVE = 5;
 
@@ -26,14 +27,14 @@ export function mountPractice(container, { tech, profile, queue = null, onComple
   let problem = null, curTech = tech, golden = false;
   let streak = 0, qIndex = 0, sessionCorrect = 0;
   let waveResults = [];           // booleans for the current wave
-  let waveCount = 0, waveCorrect = 0, waveMs = 0;
+  let waveCount = 0, waveCorrect = 0, waveMs = 0, waveXp = 0;
   let startTs = 0, answered = false, dead = false;
   let firstKeyTs = 0, hintUsed = false;   // hesitation + hint telemetry
 
   /* ---------- skeleton ---------- */
   const bandPillsWrap = el('div', { class: 'band-pills' });
   const malaWrap = el('div', { class: 'mala-string', 'aria-label': 'wave progress' });
-  const progressLbl = el('div', { class: 'tiny muted', style: 'font-weight:700;' });
+  const progressLbl = el('div', { class: 'band-label', style: 'margin-left:0;' });
   const supportMeter = el('div', { class: 'support-meter' });
   const comboChip = el('span', { class: 'combo-chip', style: 'display:none;' });
   const meta = el('div', { class: 'practice-meta' },
@@ -61,20 +62,21 @@ export function mountPractice(container, { tech, profile, queue = null, onComple
 
   /* ---------- band pills & mālā ---------- */
   function renderBands() {
-    if (mixed) { progressLbl.textContent = `${qIndex + 1} / ${queue.length} · sādhanā`; return; }
+    if (mixed) { progressLbl.textContent = `Problem ${Math.min(qIndex + 1, queue.length)} of ${queue.length} · ${curTech.title}`; return; }
     bandPillsWrap.replaceChildren(
       ...curTech.bands.map((b, i) => {
         const n = i + 1;
         const locked = n > rec.maxBand;
         const pill = el('button', {
-          class: `band-pill ${n === band ? 'is-active' : ''}`,
+          class: `band-pill ${n === band ? 'is-active' : ''} ${locked ? 'locked' : ''}`,
+          'aria-label': locked ? `level ${n}, locked` : `level ${n}: ${b.label}`,
           title: locked ? `Reach 72% on “${curTech.bands[i - 1].label}” to unlock` : b.label,
           onclick: () => { if (!locked) { band = n; rec.band = n; persist(); nextProblem(); } },
-        }, locked ? '🔒' : String(n));
-        if (locked) pill.style.opacity = '0.45';
+        });
+        if (locked) pill.innerHTML = icon('lock'); else pill.textContent = String(n);
         return pill;
       }),
-      el('span', { class: 'tiny muted', style: 'margin-left:6px;font-weight:600;' }, curTech.bands[band - 1].label));
+      el('span', { class: 'band-label' }, curTech.bands[band - 1].label));
   }
 
   function renderMala() {
@@ -91,7 +93,7 @@ export function mountPractice(container, { tech, profile, queue = null, onComple
     supportMeter.replaceChildren(
       el('span', { class: 'dots' },
         [0, 1, 2].map(i => el('span', { class: `dot ${i < (3 - lvl) ? 'on' : ''}` }))),
-      el('span', {}, lvl === 2 ? 'the swan guides' : lvl === 1 ? 'guidance fading' : 'you lead now'));
+      el('span', {}, lvl === 2 ? 'Steps shown' : lvl === 1 ? 'Steps on request' : 'On your own'));
     return lvl;
   }
 
@@ -99,8 +101,13 @@ export function mountPractice(container, { tech, profile, queue = null, onComple
   function buildNumpad() {
     const keys = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '⌫', '0', 'GO'];
     return el('div', { class: 'numpad' }, keys.map(k =>
-      el('button', { class: /[⌫]|GO/.test(k) ? 'action' : '', onclick: () => press(k) }, k)));
+      el('button', {
+        class: k === 'GO' ? 'action go' : k === '⌫' ? 'action' : '',
+        'data-key': k, 'aria-label': k === 'GO' ? 'check answer' : k === '⌫' ? 'delete' : k,
+        onclick: () => press(k),
+      }, k === 'GO' ? 'Check' : k)));
   }
+  function goKey() { return numpad.querySelector('[data-key="GO"]'); }
   function press(k) {
     if (answered && k === 'GO') return advance();
     if (answered) return;
@@ -119,7 +126,7 @@ export function mountPractice(container, { tech, profile, queue = null, onComple
     const shown = full ? steps : steps.slice(0, -1);
     if (!shown.length) return;
     const title = el('div', { class: 'scaffold-title' },
-      el('span', {}, full ? 'the path' : 'the guide’s drawing'));
+      el('span', {}, full ? 'Solution steps' : 'How to start'));
     const list = el('div', {});
     shown.forEach((s, i) => {
       list.append(el('div', { class: 'step-line', style: `animation-delay:${i * 0.1}s` },
@@ -128,7 +135,7 @@ export function mountPractice(container, { tech, profile, queue = null, onComple
     });
     if (collapsed) {
       list.style.display = 'none';
-      const reveal = el('button', { class: 'btn small ghosty', onclick: () => { list.style.display = ''; reveal.remove(); hintUsed = true; } }, '👁 Peek at the guide');
+      const reveal = el('button', { class: 'btn small ghosty', onclick: () => { list.style.display = ''; reveal.remove(); hintUsed = true; } }, el('span', { class: 'icon btn-ico', html: icon('eye') }), 'Show the steps');
       scaffold.append(title, reveal, list);
     } else {
       scaffold.append(title, list);
@@ -146,8 +153,9 @@ export function mountPractice(container, { tech, profile, queue = null, onComple
     answered = false;
     card.classList.toggle('golden', golden);
     probText.innerHTML = `${problem.text} <span class="q">= ?</span>`;
-    probSub.textContent = (golden ? '✨ golden problem · 3× xp · ' : '') + (problem.sub || '');
-    sky.style.background = curTech.color;
+    probSub.textContent = (golden ? 'Golden problem · 3× XP · ' : '') + (problem.sub || '');
+    goKey().textContent = 'Check';
+    sky.style.setProperty('--tc', curTech.color);
     input.value = ''; input.className = 'answer-input'; input.readOnly = false;
     feedback.textContent = ''; feedback.className = 'feedback-line';
     opsLine.replaceChildren();
@@ -178,6 +186,7 @@ export function mountPractice(container, { tech, profile, queue = null, onComple
       let xp = recordAttempt(profile, curTech.id, band, true, ms, streak, false,
         { hint: hintUsed, firstMs: firstKeyTs ? firstKeyTs - startTs : 0 });
       if (golden) { addXp(profile, xp * 2); xp *= 3; questEvent(profile, 'golden', 1); }
+      waveXp += xp;
       questEvent(profile, 'practice_correct', 1);
       questEvent(profile, 'best_streak', streak);
       const r = input.getBoundingClientRect();
@@ -185,12 +194,12 @@ export function mountPractice(container, { tech, profile, queue = null, onComple
       xpFlight(r.right - 16, r.top, xp);
       const fast = ms / 1000 <= curTech.bands[band - 1].target;
       feedback.textContent = golden
-        ? `✨ GOLDEN! +${xp} xp`
-        : fast ? `${(ms / 1000).toFixed(1)}s — swift as thought! streak ${streak}`
-               : `correct · ${(ms / 1000).toFixed(1)}s · streak ${streak}`;
+        ? `Golden! +${xp} XP`
+        : fast ? `Correct in ${(ms / 1000).toFixed(1)}s — fast!${streak >= 2 ? ` ${streak} in a row` : ''}`
+               : `Correct · ${(ms / 1000).toFixed(1)}s${streak >= 2 ? ` · ${streak} in a row` : ''}`;
       feedback.className = 'feedback-line good';
       comboChip.style.display = streak >= 2 ? '' : 'none';
-      comboChip.textContent = `combo ×${(1 + 0.1 * Math.min(streak, 10)).toFixed(1)}`;
+      comboChip.textContent = `${streak} streak · ×${(1 + 0.1 * Math.min(streak, 10)).toFixed(1)} XP`;
       if (problem.ops) {
         opsLine.replaceChildren(
           el('span', {}, 'school method ≈ ', el('b', {}, `${problem.ops.std} steps`)),
@@ -208,10 +217,11 @@ export function mountPractice(container, { tech, profile, queue = null, onComple
       recordAttempt(profile, curTech.id, band, false, ms, 0, false,
         { hint: hintUsed, firstMs: firstKeyTs ? firstKeyTs - startTs : 0, error: err });
       feedback.innerHTML = err.kind === 'conceptual'
-        ? `☞ ${err.why} It’s <strong>${problem.answer}</strong>.`
+        ? `${err.why} The answer is <strong>${problem.answer}</strong>.`
         : err.kind === 'careless'
-          ? `${err.why} It’s <strong>${problem.answer}</strong> — then GO.`
-          : `it’s <strong>${problem.answer}</strong> — walk the path below, then GO`;
+          ? `${err.why} The answer is <strong>${problem.answer}</strong>.`
+          : `The answer is <strong>${problem.answer}</strong>. Read the steps below, then press Next.`;
+      goKey().textContent = 'Next';
       feedback.className = 'feedback-line bad';
       showScaffold(problem.steps, { full: true });
       renderSupport();
@@ -228,16 +238,21 @@ export function mountPractice(container, { tech, profile, queue = null, onComple
     const pose = acc >= 80 ? 'celebrate' : 'idle';
     const swan = hamsaEl({ size: 90, pose });
     swan.style.margin = '0 auto';
-    const scoreEl = el('span', { style: 'font-family:var(--font-play);font-weight:800;font-size:40px;color:var(--saffron-deep);' }, '0');
+    const scoreEl = el('span', { class: 'big-num' }, '0');
+    const perfect = acc === 100;
+    if (perfect) questEvent(profile, 'perfect_wave', 1);
+    window.dispatchEvent(new CustomEvent('vsm:wavedone', { detail: { tid: curTech.id, perfect } }));
+    const earned = waveXp;
     const breakCard = el('div', { class: 'card wave-break pop-in' },
       swan,
       el('h3', {}, acc === 100 ? 'A perfect wave!' : acc >= 80 ? 'Strong wave!' : 'Wave complete'),
-      el('div', { style: 'margin:8px 0 2px;' }, scoreEl, el('span', { class: 'muted', style: 'font-size:18px;' }, ` / ${WAVE}`)),
-      el('div', { class: 'tiny muted' }, `accuracy ${acc}% · avg ${avg}s per answer`),
-      (() => { const n = quickNote(profile, curTech.id); return n ? el('div', { class: 'coach-note' }, '🪞 ', n) : null; })(),
-      el('div', { style: 'display:flex;gap:10px;justify-content:center;margin-top:18px;' },
-        el('button', { class: 'btn primary', onclick: () => { waveResults = []; waveCorrect = 0; waveMs = 0; wrap.replaceChildren(meta, card); nextProblem(); } }, '🌊 Next wave'),
-        el('button', { class: 'btn ghosty', onclick: () => { location.hash = `#/t/${curTech.id}/arena`; } }, '⚡ Race it')));
+      el('div', { style: 'margin:8px 0 2px;' }, scoreEl, el('span', { class: 'muted', style: 'font-size:18px;font-weight:600;' }, ` / ${WAVE} correct`)),
+      el('div', { class: 'tiny muted' }, `${acc}% accuracy · ${avg}s average`),
+      earned ? el('div', { class: 'xp-earned' }, el('span', { class: 'icon', html: icon('gem') }), `+${earned} XP this wave`) : null,
+      (() => { const n = quickNote(profile, curTech.id); return n ? el('div', { class: 'coach-note' }, el('span', { class: 'icon', html: icon('bulb') }), el('span', {}, n)) : null; })(),
+      el('div', { class: 'btn-row' },
+        el('button', { class: 'btn primary', onclick: () => { waveResults = []; waveCorrect = 0; waveMs = 0; waveXp = 0; wrap.replaceChildren(meta, card); nextProblem(); } }, 'Next wave'),
+        el('button', { class: 'btn ghosty', onclick: () => { location.hash = `#/t/${curTech.id}/arena`; } }, el('span', { class: 'icon btn-ico', html: icon('bolt') }), 'Race it')));
     wrap.replaceChildren(meta, breakCard);
     countUp(scoreEl, waveCorrect, { ms: 600 });
     if (acc === 100) { chimeLevel(); rangoliBurst(window.innerWidth / 2, window.innerHeight * 0.35, { count: 30, power: 1.3 }); }

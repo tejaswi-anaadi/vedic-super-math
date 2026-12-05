@@ -38,14 +38,13 @@ export function mountPlay(container, { tech, profile }) {
         el('span', { class: 'play-tag' }, g.tag),
         el('span', { class: 'play-desc' }, g.desc))));
     wrap.replaceChildren(
-      el('p', { class: 'tiny muted', style: 'text-align:center;margin-bottom:14px;font-weight:600;' },
-        `Six ways to play ${tech.title} — same patterns, different thrills.`),
+      el('p', { class: 'play-intro' }, `Six ways to play ${tech.title}. Every game earns XP.`),
       grid);
     stagger([...grid.children], { step: 70 });
   }
 
   function open(id) {
-    wrap.replaceChildren(el('span', { class: 'backlink', onclick: hub }, '← all games'));
+    wrap.replaceChildren(el('button', { class: 'backlink', onclick: hub }, el('span', { class: 'icon', html: icon('arrowLeft') }), 'All games'));
     const stage = el('div', {});
     wrap.append(stage);
     if (id === 'smriti') sub = mountMatch(stage, { tech, profile });
@@ -66,13 +65,13 @@ function endCard(stage, { title, lines, xp, onAgain, perfect = false }) {
   window.dispatchEvent(new CustomEvent('vsm:gamedone'));
   if (perfect) rangoliRain({ bursts: 4 });
   chimeLevel();
-  const xpEl = el('span', { style: 'font-family:var(--font-play);font-weight:800;font-size:38px;color:var(--saffron-deep);' }, '0');
+  const xpEl = el('span', { class: 'big-num' }, '0');
   stage.replaceChildren(el('div', { class: 'card wave-break pop-in' },
     el('h3', {}, title),
-    el('div', { style: 'margin:6px 0;' }, '+', xpEl, el('span', { class: 'muted', style: 'font-size:16px;' }, ' xp')),
+    el('div', { class: 'big-num', style: 'margin:6px 0;' }, '+', xpEl, el('span', { class: 'muted', style: 'font-size:16px;font-family:var(--font-ui);font-weight:600;' }, ' XP')),
     ...lines.map(l => el('div', { class: 'tiny muted' }, l)),
-    el('div', { style: 'display:flex;gap:10px;justify-content:center;margin-top:16px;' },
-      el('button', { class: 'btn primary', onclick: onAgain }, '↻ Play again'))));
+    el('div', { class: 'btn-row' },
+      el('button', { class: 'btn primary', onclick: onAgain }, 'Play again'))));
   countUp(xpEl, xp, { ms: 600 });
 }
 
@@ -98,7 +97,8 @@ function dhara(stage, { tech, profile }) {
     let fallMs = 11000, spawnMs = 5200;
     const cards = []; // {el, p, born}
     const scoreEl = el('span', { style: 'font-family:var(--font-play);font-weight:800;font-size:24px;' }, '0');
-    const lampsEl = el('span', { style: 'font-size:18px;letter-spacing:3px;' }, '🪔🪔🪔');
+    const livesHTML = (n) => Array.from({ length: 3 }, (_, i) => `<span class="icon ${i < n ? '' : 'off'}">${icon('flameFill')}</span>`).join('');
+    const lampsEl = el('span', { class: 'lives', 'aria-label': 'lives', html: livesHTML(3) });
     const arena = el('div', { class: 'dhara-arena' });
     const water = el('div', { class: 'dhara-water' });
     arena.append(water);
@@ -164,7 +164,7 @@ function dhara(stage, { tech, profile }) {
           c.el.classList.add('drown');
           setTimeout(() => c.el.remove(), 500);
           lamps--;
-          lampsEl.textContent = '🪔'.repeat(Math.max(lamps, 0)) + '·'.repeat(3 - Math.max(lamps, 0));
+          lampsEl.innerHTML = livesHTML(Math.max(lamps, 0));
           shake(arena);
           chimeWrong();
           if (lamps <= 0) { finish(); return; }
@@ -207,8 +207,8 @@ function vega(stage, { tech, profile }) {
     const scoreEl = el('span', { style: 'font-family:var(--font-play);font-weight:800;font-size:24px;' }, '0');
     const streakEl = el('div', { class: 'combo-flame' }, '');
     const eq = el('div', { class: 'problem-text', style: 'font-size:clamp(30px,5.5vw,46px);' });
-    const trueBtn = el('button', { class: 'btn peacock', style: 'min-width:130px;font-size:18px;', onclick: () => judge(true) }, '✓ true');
-    const falseBtn = el('button', { class: 'btn', style: 'min-width:130px;font-size:18px;background:#fdf0f4;color:var(--bad);box-shadow:0 4px 0 #e8b9c4;', onclick: () => judge(false) }, '✗ false');
+    const trueBtn = el('button', { class: 'btn peacock', style: 'min-width:130px;', onclick: () => judge(true) }, 'True');
+    const falseBtn = el('button', { class: 'btn', style: 'min-width:130px;background:var(--bad-soft);color:var(--bad-ink);border-color:var(--bad);box-shadow:0 3px 0 var(--bad);', onclick: () => judge(false) }, 'False');
     stage.replaceChildren(
       el('div', { class: 'arena-hud' }, timerEl,
         el('div', {}, scoreEl, el('span', { class: 'muted tiny', style: 'font-weight:700;' }, ' judged')), streakEl),
@@ -236,7 +236,7 @@ function vega(stage, { tech, profile }) {
         chimeWrong();
         shake(eq.closest('.card'));
       }
-      streakEl.textContent = streak >= 2 ? `🔥 ${streak}×` : '';
+      streakEl.innerHTML = streak >= 2 ? `${icon('flameFill')}${streak}×` : '';
       next();
     }
 

@@ -40,16 +40,23 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-export function toast(msg, ms = 2600) {
+/** toast('text') or toast('title', { kind: 'badge'|'quest'|'level'|'goal', sub, ms }) */
+export function toast(msg, opts = {}) {
+  if (typeof opts === 'number') opts = { ms: opts };
+  const { ms = 3200, kind = '', sub = '' } = opts;
   const root = document.getElementById('toast-root');
-  const t = el('div', { class: 'toast' }, msg);
+  if (!root) return;
+  const t = el('div', { class: `toast ${kind ? 'toast-' + kind : ''}` },
+    kind ? el('span', { class: 'toast-dot' }) : null,
+    el('span', { class: 'toast-msg' }, msg),
+    sub ? el('span', { class: 'toast-sub' }, sub) : null);
   root.append(t);
-  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity 0.4s'; }, ms - 400);
+  setTimeout(() => { t.classList.add('out'); }, ms - 300);
   setTimeout(() => t.remove(), ms);
 }
 
 export function xpBurst(x, y, amount) {
-  const f = el('div', { class: 'xp-float' }, `+${amount} xp`);
+  const f = el('div', { class: 'xp-float' }, `+${amount} XP`);
   f.style.left = `${x}px`;
   f.style.top = `${y}px`;
   document.body.append(f);

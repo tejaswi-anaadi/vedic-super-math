@@ -84,7 +84,7 @@ export function xpFlight(x, y, amount) {
   // floating "+N xp" label
   const f = document.createElement('div');
   f.className = 'xp-float';
-  f.textContent = `+${amount} xp`;
+  f.textContent = `+${amount} XP`;
   f.style.left = `${x}px`; f.style.top = `${y}px`;
   document.body.append(f);
   setTimeout(() => f.remove(), 1050);

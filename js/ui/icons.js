@@ -42,6 +42,27 @@ const ICONS = {
   trophy: S(U('M8 4h8v5a4 4 0 0 1-8 0z') + '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H4.5c0 3 1.5 4.8 3.5 5M16 5h3.5c0 3-1.5 4.8-3.5 5"/><path d="M12 13v3.5M8.5 20.5h7"/>'),
   quest: S(U('M5 3h14v18l-7-4-7 4z') + '<path d="M5 3h14v18l-7-4-7 4z"/><path d="M9 8.5h6M9 12h4"/>'),
 
+  /* navigation & ui */
+  home: S(U('M4 10.5 12 4l8 6.5V20H4z') + '<path d="M4 10.5 12 4l8 6.5V20h-5.2v-5.5H9.2V20H4z"/>'),
+  path: S('<circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8.4 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.6"/>'),
+  chart: S(U('M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7z') + '<path d="M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7z"/>'),
+  medal: S(UC(12, 14.5, 5.5) + '<circle cx="12" cy="14.5" r="5.5"/><path d="M8.5 3 12 9l3.5-6"/><path d="m12 12.4.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="currentColor" stroke="none"/>'),
+  settings: S('<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>'),
+  search: S('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
+  chevDown: S('<path d="m6 9.5 6 6 6-6"/>'),
+  chevRight: S('<path d="m9.5 6 6 6-6 6"/>'),
+  arrowRight: S('<path d="M4.5 12h15M13.5 6l6 6-6 6"/>'),
+  arrowLeft: S('<path d="M19.5 12h-15M10.5 6l-6 6 6 6"/>'),
+  clock: S(UC(12, 12, 9) + '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.3 2"/>'),
+  calendar: S(U('M4 9h16v11H4z') + '<rect x="4" y="5" width="16" height="15" rx="2.6"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/>'),
+  moon: S(U('M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z') + '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
+  sun: S(UC(12, 12, 4.2) + '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/>'),
+  plus: S('<path d="M12 5v14M5 12h14"/>'),
+  flag: S(U('M6 4h12l-2.5 4.5L18 13H6z') + '<path d="M6 21V4h12l-2.5 4.5L18 13H6"/>'),
+  bulb: S(U('M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2h5c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z') + '<path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2h5c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/><path d="M9.8 19h4.4M10.6 21.5h2.8"/>'),
+  starFill: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.8 2.8 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17l-5.7 3.1 1.2-6.3L2.9 9.4l6.3-.8z"/></svg>',
+  flameFill: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 22c-4.2 0-7.2-2.8-7.2-6.6 0-2.9 1.8-4.8 3.3-6.6 1-1.2 2.1-2.7 2.6-5 .1-.5.7-.7 1.1-.4 2.9 2 7.4 6.6 7.4 12 0 3.800-3 6.600-7.200 6.600zm0-3.100c1.700 0 2.900-1.100 2.900-2.700 0-1.500-1-2.700-2.900-4.300-1.900 1.600-2.900 2.800-2.900 4.300 0 1.600 1.200 2.700 2.900 2.700z"/></svg>',
+
   /* chrome */
   library: S(U('M2.5 8 12 3l9.5 5v0h-19z') + '<path d="M4 21V8M9 21V8M15 21V8M20 21V8"/><path d="M2.5 8 12 3l9.5 5"/><path d="M2.5 21h19"/>'),
   journey: S(UC(12, 8, 3.6) + '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.8-3.8 3.6-5.7 7-5.7s6.2 1.9 7 5.7"/>'),
@@ -59,14 +80,14 @@ export function icon(name) {
   return ICONS[name] || ICONS.spark;
 }
 
-/** VSM logo — indigo tile, one unbroken gradient kolam knot, gold bindu. */
+/** VSM logo — amber tile, one unbroken kolam stroke, a single bindu. */
 export function logoMark(size = 44) {
   return `
 <svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-  <rect x="4" y="4" width="56" height="56" rx="14" fill="#ffb703" stroke="#17121f" stroke-width="4"/>
-  <path d="M17 44 V26 Q17 18 25 18 H39 Q47 18 47 26 V36 Q47 44 39 44 H28"
-        stroke="#17121f" stroke-width="6" stroke-linecap="round" fill="none"/>
-  <circle cx="20" cy="50" r="4.5" fill="#17121f"/>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="#ffb703"/>
+  <path d="M19 43 V27 Q19 19 27 19 H38 Q46 19 46 27 V35 Q46 43 38 43 H29"
+        stroke="#1a1625" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <circle cx="20.500" cy="48.500" r="4" fill="#1a1625"/>
 </svg>`;
 }
 

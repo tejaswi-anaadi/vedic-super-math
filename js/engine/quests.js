@@ -4,7 +4,7 @@
  */
 
 import { toast } from './util.js';
-import { addXp, persist } from './state.js';
+import { addXp, persist, bumpStat } from './state.js';
 
 const POOL = [
   { id: 'practice15', type: 'practice_correct', target: 15, label: 'Answer 15 practice problems', xp: 40, ico: 'target' },
@@ -49,6 +49,8 @@ export function questDone(profile, quest) {
 
 /** Report an event; auto-claims any quest it completes. */
 export function questEvent(profile, type, value = 1) {
+  // lifetime counters feed the achievements
+  bumpStat(profile, type, value, (type === 'arena_score' || type === 'best_streak') ? 'max' : 'sum');
   const quests = todaysQuests(profile);
   const q = profile.daily.q;
   for (const quest of quests) {
@@ -58,7 +60,7 @@ export function questEvent(profile, type, value = 1) {
     if (q.progress[quest.id] >= quest.target) {
       q.claimed[quest.id] = true;
       addXp(profile, quest.xp);
-      toast(`Quest complete — ${quest.label} · +${quest.xp} xp`);
+      toast(`Quest complete · ${quest.label}`, { kind: 'quest', sub: `+${quest.xp} XP` });
     }
   }
   persist();

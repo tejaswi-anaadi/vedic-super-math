@@ -748,9 +748,9 @@ export function mountScene(container, tech) {
   const dots = el('div', { class: 'beat-dots', role: 'tablist' });
   const prevBtn = el('button', { class: 'btn small ghosty', 'aria-label': 'previous step', onclick: () => goBeat(beat - 1, false) }, '◀');
   const nextBtn = el('button', { class: 'btn small royal', 'aria-label': 'next step', onclick: () => goBeat(beat + 1, false) }, '▶');
-  const playBtn = el('button', { class: 'btn small ghosty', onclick: togglePlay, 'aria-label': 'pause or play' }, '⏸');
-  const replayBtn = el('button', { class: 'btn small ghosty', onclick: () => goBeat(0, true) }, '↻ Replay');
-  const shuffleBtn = el('button', { class: 'btn small peacock', onclick: shuffle }, '✦ New number');
+  const playBtn = el('button', { class: 'btn small ghosty', onclick: togglePlay, 'aria-label': 'pause or play' }, '❚❚');
+  const replayBtn = el('button', { class: 'btn small ghosty', onclick: () => goBeat(0, true) }, 'Replay');
+  const shuffleBtn = el('button', { class: 'btn small ghosty', onclick: shuffle }, 'New number');
 
   let ctl = null;
   if (scene.control) {
@@ -808,12 +808,12 @@ export function mountScene(container, tech) {
     if (restart) bf = 0;
     beatStart = performance.now();
     playing = true;
-    playBtn.textContent = '⏸';
+    playBtn.textContent = '❚❚';
     renderCaption();
   }
   function togglePlay() {
     playing = !playing;
-    playBtn.textContent = playing ? '⏸' : '▶';
+    playBtn.textContent = playing ? '❚❚' : '▶';
     beatStart = performance.now();
   }
   function shuffle() {

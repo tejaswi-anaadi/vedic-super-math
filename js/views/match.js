@@ -108,13 +108,13 @@ export function mountMatch(container, { tech, profile }) {
       addXp(profile, xp); persist();
       if (perfect) rangoliRain({ bursts: 4 });
       chimeLevel();
-      const xpEl = el('span', { style: 'font-family:var(--font-play);font-weight:800;font-size:38px;color:var(--saffron-deep);' }, '0');
+      const xpEl = el('span', { class: 'big-num' }, '0');
       wrap.replaceChildren(el('div', { class: 'card wave-break pop-in' },
         el('h3', {}, perfect ? 'A perfect memory!' : 'All pairs found'),
-        el('div', { style: 'margin:6px 0;' }, '+', xpEl, el('span', { class: 'muted', style: 'font-size:16px;' }, ' xp')),
+        el('div', { class: 'big-num', style: 'margin:6px 0;' }, '+', xpEl, el('span', { class: 'muted', style: 'font-size:16px;font-family:var(--font-ui);font-weight:600;' }, ' XP')),
         el('div', { class: 'tiny muted' }, `${moves} moves · ${secs.toFixed(0)}s ${perfect ? '· flawless — every flip a match' : ''}`),
-        el('div', { style: 'display:flex;gap:10px;justify-content:center;margin-top:16px;' },
-          el('button', { class: 'btn primary', onclick: start }, '↻ New deck'),
+        el('div', { class: 'btn-row' },
+          el('button', { class: 'btn primary', onclick: start }, 'New deck'),
           el('button', { class: 'btn ghosty', onclick: () => { location.hash = `#/t/${tech.id}/practice`; } }, 'Practise instead'))));
       countUp(xpEl, xp, { ms: 600 });
     }

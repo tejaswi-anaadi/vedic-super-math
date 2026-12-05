@@ -16,7 +16,8 @@ block ES-module imports from `file://`.
 
 ```bash
 cd vedic-super-math
-python3 -m http.server 8732        # any static server works
+python3 serve.py                   # :8732, sends no-cache so edits always show
+#  (any static server works: python3 -m http.server 8732, npx serve, …)
 # open http://localhost:8732
 ```
 
@@ -49,19 +50,23 @@ in `localStorage` — there is **no backend and no accounts**.
 
 ```
 index.html              app shell (loads fonts + css + js/main.js)
-css/main.css            the entire design system (currently "Bodha Board" theme)
-serve.py                tiny static server (respects $PORT)
+css/main.css            the entire design system (v8 "Prasāda" — see REDESIGN.md)
+serve.py                tiny static server (port arg or $PORT; sends no-cache)
 Start VSM.command       macOS double-click launcher
 
 js/
-  main.js               boot · router (hash-based) · topbar · dock · sūtra ticker
+  main.js               boot · router (hash-based) · app shell (sidebar / tab bar / top bar)
+                          · welcome screen · reward toasts
   data/
     sutras.js           ★ canonical registry: 16 sūtras + 13 sub-sūtras
                           (Devanāgarī, IAST, meanings) — the fidelity source of truth
     techniques.js       ★ all 23 techniques as DATA: each = generator + steps
                           + misconception traps + learn panels + sūtra mapping
+    realms.js           the six realms (units) and which techniques each holds
   engine/
-    state.js            profiles · mastery · XP · streaks · retention (localStorage)
+    state.js            profiles · mastery · XP (grantXp) · daily goal · streak
+                          · per-technique step tracking · retention (localStorage)
+    rewards.js          course statistics + the 18 achievements (all derived)
     insight.js          Adaptive Learning Intelligence (error classifier + coach)
     quests.js           daily "Today's Three" quests
     motion.js           springs, count-ups, rangoli particle bursts, XP flight
@@ -73,17 +78,18 @@ js/
     cosmos.js           ambient background (drifting math glyphs)
   ui/
     icons.js            inline SVG icon set + logo
+    widgets.js          progress ring, star row, step pips
     hamsa.js            the haṁsa (swan) guide character, SVG
     avatars.js          8 geometric avatar medallions
   views/
-    home.js             the board (continue-card + realm shelves of technique tiles)
-    technique.js        technique page (banner + folder-tab modes)
+    home.js             Learn: continue card · today (goal/streak/quests) · realm path
+    technique.js        technique page: breadcrumb · hero · five-step stepper
     practice.js         adaptive practice (waves of 5, fading scaffolds, traps)
     arena.js            60-second timed race vs a personal-best "ghost"
     play.js             6-game arcade (Dhārā, Sopāna, Yantra, Vega, Truṭi, Smṛti)
     match.js            memory-pairs game
-    kosha.js            Sūtra Kośa reference library
-    profile.js          the learner's journey · mastery · Darpaṇa mirror · themes
+    kosha.js            Library (Sūtra Kośa), searchable
+    profile.js          Progress: overview · achievements · skills · settings
 
 dev-test.html           property-tests every generator (23 × 4 bands × 800 problems)
 dev-flow.html           end-to-end smoke test driving the real practice + arena UI
@@ -134,6 +140,9 @@ Then, if you inserted (not appended), renumber `order:` fields and adjust realm
 boundaries in `js/views/home.js` → `REALMS` (each `after: N` places a realm
 label before the (N+1)th technique in sorted order).
 
+> v8 note: realm boundaries now live in `js/data/realms.js` (`from:` = index of
+> the realm's first technique in the sorted list).
+
 **Always add `traps`** — precomputed wrong answers a specific misconception
 produces. They power the named in-problem feedback, the Vega/Truṭi games, and
 the Darpaṇa mirror.
@@ -182,8 +191,12 @@ CI script.)
 
 ## 7. Themes & the design-state backups
 
-Two live themes: **Bodha** (day board) and **Rātri** (night) — toggle via the
-palette pill in the top bar; stored on the profile.
+Two live themes: **Light** (id `bodha`) and **Dark** (id `ratri`) — toggle via the
+sun/moon button in the top bar or Progress → Settings; stored on the profile.
+
+The current design is v8 "Prasāda" on the `redesign/world-class-ux` branch;
+`master` still holds v7 "Bodha Board". **REDESIGN.md** documents the audit and
+every change.
 
 The project has been through several complete visual redesigns. Each prior
 look is frozen as a standalone, restorable copy in `design-states/`:
@@ -199,7 +212,9 @@ reference and rollback points.
 ## 8. Data & privacy
 
 - All learner data lives in `localStorage` under the key `vsm.v1` (profiles,
-  mastery, XP, streaks, arena ghosts, quests). Per-browser, per-device.
+  mastery, XP, streaks, arena ghosts, quests, and — since v8 — daily goal,
+  per-day XP log, lesson steps, lifetime counters and badge unlock times).
+  Per-browser, per-device.
 - No network calls, no analytics, no third-party scripts except Google Fonts.
 - Clearing browser storage resets a device. There is no cross-device sync yet
   (a natural future feature — would need a backend).

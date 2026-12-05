@@ -20,13 +20,20 @@ No build step, no dependencies, no backend. Pure ES modules + localStorage.
 
 ```bash
 cd vedic-super-math
-python3 -m http.server 8732
+python3 serve.py            # no-cache static server on :8732
 # open http://localhost:8732
 ```
 
 or double-click `Start VSM.command` (macOS).
 
-## What's inside (v7)
+## v8 — the "Prasāda" redesign
+
+The interface was rebuilt for clarity and motivation — same realms, techniques
+and five-step loop, new navigation, visual system and rewards (daily goal,
+streak, achievements, levels, step tracking). The audit and the full list of
+changes are in **REDESIGN.md**. The v7 look lives on the `master` branch.
+
+## What's inside (content, unchanged since v7)
 
 Twenty-three techniques, sequenced by cognitive complexity across six realms (Number Sense → Patterns → Base Magic → The Loom → Division → Cubes & Roots), fully playable through the whole loop, each procedurally
 generated across four difficulty bands:

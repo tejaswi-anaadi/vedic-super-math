@@ -42,15 +42,20 @@ const MOTIFS = {
 
 export const AVATAR_KEYS = Object.keys(MOTIFS);
 
+let uid = 0;
+
 export function avatarSVG(idx = 0, size = 44) {
   const i = ((idx % AVATAR_KEYS.length) + AVATAR_KEYS.length) % AVATAR_KEYS.length;
   const [c1, c2] = PALETTES[i];
+  // unique gradient id per instance: the same avatar is drawn in several
+  // places at once, and a shared id inside a hidden copy stops it painting
+  const gid = `av${i}-${++uid}`;
   return `
 <svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true">
-  <defs><linearGradient id="av${i}" x1="8" y1="8" x2="56" y2="56">
+  <defs><linearGradient id="${gid}" x1="8" y1="8" x2="56" y2="56">
     <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>
   </linearGradient></defs>
-  <circle cx="32" cy="32" r="30" fill="url(#av${i})"/>
+  <circle cx="32" cy="32" r="30" fill="url(#${gid})"/>
   <circle cx="32" cy="32" r="30" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
   <g color="${c2}">${MOTIFS[AVATAR_KEYS[i]]}</g>
 </svg>`;

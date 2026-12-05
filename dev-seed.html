@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- Dev utility: seeds a demo learner so every view can be previewed instantly.
-     Visit /dev-seed.html once, then you land on the map with sample progress. -->
+     Visit /dev-seed.html once, then you land on Learn with sample progress
+     (mastery, a week of XP, streak, lesson steps and a few badges). -->
 <meta charset="utf-8">
 <script>
 if (localStorage.getItem('vsm.v1') && !confirm('Replace existing Vedic Super Math data on this browser with a demo learner?')) {
@@ -37,6 +38,22 @@ const db = {
     },
   },
 };
+// --- rewards demo data: a week of XP, lesson steps, lifetime counters ---
+const dk = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const demo = db.profiles.pdemo;
+demo.goal = 60;
+demo.log = {};
+[0, 84, 132, 61, 96, 75, 24].forEach((xp, i) => {       // oldest → today
+  const d = new Date(); d.setDate(d.getDate() - (6 - i));
+  if (xp) demo.log[dk(d)] = xp;
+});
+demo.daily.best = 5;
+demo.stats = { practice_correct: 87, best_streak: 9, arena_score: 14, game_play: 4, sim_done: 5, golden: 2, perfect_wave: 3, sadhana: 4 };
+const now = Date.now();
+demo.techniques.complements.steps = { learn: now, canvas: now, practice: now, play: now, arena: now };
+demo.techniques['nearbase-mult'].steps = { learn: now, canvas: now, practice: now };
+demo.techniques.eleven.steps = { learn: now, canvas: now };
+for (const r of Object.values(demo.techniques)) r.lastSeen = now - 2 * 864e5;
 const qs = new URLSearchParams(location.search);
 db.profiles.pdemo.theme = qs.get('theme') || 'bodha';
 localStorage.setItem('vsm.v1', JSON.stringify(db));
