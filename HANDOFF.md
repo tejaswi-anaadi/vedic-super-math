@@ -67,6 +67,7 @@ js/
     state.js            profiles · mastery · XP (grantXp) · daily goal · streak
                           · per-technique step tracking · retention (localStorage)
     rewards.js          course statistics + the 18 achievements (all derived)
+    lesson.js           builds an interactive lesson for any technique from its data
     insight.js          Adaptive Learning Intelligence (error classifier + coach)
     quests.js           daily "Today's Three" quests
     motion.js           springs, count-ups, rangoli particle bursts, XP flight
@@ -83,7 +84,8 @@ js/
     avatars.js          8 geometric avatar medallions
   views/
     home.js             Learn: continue card · today (goal/streak/quests) · realm path
-    technique.js        technique page: breadcrumb · hero · five-step stepper
+    technique.js        technique page: breadcrumb · hero · five-step tabs
+    lesson.js           the lesson player ("Understand"): step-by-step, interactive
     practice.js         adaptive practice (waves of 5, fading scaffolds, traps)
     arena.js            60-second timed race vs a personal-best "ghost"
     play.js             6-game arcade (Dhārā, Sopāna, Yantra, Vega, Truṭi, Smṛti)
@@ -194,7 +196,8 @@ CI script.)
 Two live themes: **Light** (id `bodha`) and **Dark** (id `ratri`) — toggle via the
 sun/moon button in the top bar or Progress → Settings; stored on the profile.
 
-The current design is v8 "Prasāda" on the `redesign/world-class-ux` branch;
+The current design is v9 (the Bodha Board look on the v8 structure, with
+interactive lessons) on the `redesign/world-class-ux` branch;
 `master` still holds v7 "Bodha Board". **REDESIGN.md** documents the audit and
 every change.
 

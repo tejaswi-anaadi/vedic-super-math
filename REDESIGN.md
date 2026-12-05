@@ -1,4 +1,4 @@
-# VSM v8 — "Prasāda" redesign: audit and what changed
+# VSM redesign: audit and what changed (v8 structure → v9 look and lessons)
 
 Branch: `redesign/world-class-ux` · previous look (v7 "Bodha Board") is untouched on `master`.
 
@@ -93,3 +93,43 @@ Search across both lists (diacritics-insensitive), Sūtras / Sub-sūtras toggle,
 ```bash
 git checkout master        # the v7 Bodha Board, exactly as it was
 ```
+
+---
+
+## 6. v9 — the Bodha Board look returns, plus interactive lessons
+
+Feedback on v8: the structure was right, but the calm styling lost the fun of
+v7. v9 keeps every structural change above and puts the v7 visual language
+back on top of it.
+
+### Look
+- Graph-paper background, ink outlines, hard offset shadows, turmeric stickers,
+  slightly rotated cards — the v7 "Bodha Board" language, applied to the v8 layout.
+- The path is sticker **tiles** again (number badge, colour stripe, step pips,
+  "Up next" / "Review" / star stickers), grouped inside the six collapsible realms.
+- The five steps are **folder tabs** again, now with done / next states.
+- The haṁsa is back on the Continue card and coaches every lesson.
+- Implemented as one override block at the end of `css/main.css`
+  ("VSM v9 — BODHA BOARD, STRUCTURED"); delete that block to get the calm v8 surface back.
+
+### Lessons ("Understand" is now something you do)
+`js/engine/lesson.js` builds a lesson for **any** technique from data that
+already exists — no new mathematical or Sanskrit content was written:
+
+| Screen | Built from |
+|---|---|
+| Challenge — a problem, then "school way N moves vs this way M moves" | `gen(band)`, `ops` |
+| Idea ×3 — text, worked example revealed line by line, optional "why" | `learn[]` |
+| Together — a fresh problem solved one move at a time; you type or pick each result | `gen(1).steps` |
+| Put it in order — tap the shuffled moves into sequence | step labels |
+| Spot the slip — three answers, one right; wrong ones explain themselves | `traps` |
+| Your turn — solve alone, hints on request, slip-specific feedback | `gen(2)`, `steps`, `traps` |
+| Complete — recap, first-try score, XP | — |
+
+`js/views/lesson.js` is the player: segmented progress bar, immediate feedback,
+two tries before the answer is shown, sound and confetti. Finishing a lesson for
+the first time earns 15 XP plus 1 per first-try answer (max 25); replays earn nothing.
+
+Because lessons are generated, a new technique added to `data/techniques.js`
+gets a full lesson automatically. Screens that need data a technique lacks
+(e.g. no `traps`) are skipped.

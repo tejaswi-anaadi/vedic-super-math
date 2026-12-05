@@ -4,8 +4,23 @@
     {
       "name": "vsm",
       "runtimeExecutable": "python3",
-      "runtimeArgs": ["serve.py", "8732"],
+      "runtimeArgs": [
+        "serve.py",
+        "8732"
+      ],
       "port": 8732
+    },
+    {
+      "name": "vsm-old",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8733",
+        "--directory",
+        "/Users/tejaswi/Vedic Math - App/vsm-v7-old"
+      ],
+      "port": 8733
     }
   ]
 }

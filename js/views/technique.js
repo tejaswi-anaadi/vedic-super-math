@@ -13,10 +13,12 @@ import { mountScene } from '../canvas/scenes.js';
 import { mountPractice } from './practice.js';
 import { mountArena } from './arena.js';
 import { mountPlay } from './play.js';
+import { mountLesson } from './lesson.js';
 import { icon } from '../ui/icons.js';
 import { ring, starRow, MODE_LABEL, MODE_ICON } from '../ui/widgets.js';
 
 const STEP_XP = 10;
+const LESSON_XP = 15;
 
 export function mountTechnique(container, { tech, profile, tab = null }) {
   let sub = null;
@@ -57,7 +59,7 @@ export function mountTechnique(container, { tech, profile, tab = null }) {
       tech.sutraNote ? el('div', { class: 'sutra-note' }, tech.sutraNote) : null),
     masterySlot);
 
-  const modeRow = el('div', { class: 'mode-bar', role: 'tablist', 'aria-label': 'lesson steps' });
+  const modeRow = el('div', { class: 'mode-bar', style: `--seg:color-mix(in srgb, ${tech.color} 84%, #17121f);`, role: 'tablist', 'aria-label': 'lesson steps' });
   const body = el('div', {});
   container.append(crumbs, hero, modeRow, body);
 
@@ -88,47 +90,26 @@ export function mountTechnique(container, { tech, profile, tab = null }) {
     renderMastery();
   }
 
-  /* ---------- Understand: one idea per screen ---------- */
+  /* ---------- Understand: the interactive lesson ---------- */
   function renderLearn() {
-    let i = 0;
-    const n = tech.learn.length;
-    const flow = el('div', { class: 'learn-flow view-enter' });
-    body.append(flow);
-
-    function show() {
-      const panel = tech.learn[i];
-      const last = i === n - 1;
-      flow.replaceChildren(
-        el('div', { class: 'learn-progress' },
-          el('div', { class: 'bar' }, el('i', { style: `width:${Math.round(((i + 1) / n) * 100)}%;` })),
-          el('span', { class: 'lp-txt' }, `Idea ${i + 1} of ${n}`)),
-        el('article', { class: 'card learn-panel rise-in' },
-          el('h3', {}, panel.h),
-          ...panel.p.map(p => el('p', { html: p })),
-          panel.worked ? el('div', { class: 'worked', html: panel.worked.join('<br>') }) : null,
-          panel.why ? el('div', { class: 'why' }, el('span', { class: 'icon', html: icon('bulb') }), el('span', {}, panel.why)) : null),
-        el('div', { class: 'learn-nav' },
-          el('button', { class: 'btn ghost', disabled: i === 0 ? '' : null, onclick: () => { i--; show(); } },
-            el('span', { class: 'icon btn-ico', html: icon('arrowLeft') }), 'Back'),
-          el('div', { class: 'learn-dots', 'aria-hidden': 'true' }, tech.learn.map((_, k) => el('i', { class: k === i ? 'on' : '' }))),
-          el('button', {
-            class: 'btn primary',
-            onclick: () => {
-              if (!last) { i++; show(); window.scrollTo({ top: flow.offsetTop - 90, behavior: 'smooth' }); return; }
-              complete('learn', { reward: true });
-              goTab('canvas');
-            },
-          }, last ? 'Watch it move' : 'Next', el('span', { class: 'icon btn-ico', html: icon('arrowRight') }))));
-    }
-    show();
+    sub = mountLesson(body, {
+      tech, goTab,
+      onFinish: ({ first }) => {
+        const isFirst = markStep(profile, tech.id, 'learn');
+        const xp = isFirst ? LESSON_XP + Math.min(first, 10) : 0;
+        if (xp) addXp(profile, xp);
+        renderModes(); renderMastery();
+        return { xp };
+      },
+    });
   }
 
   function renderBody() {
     if (sub) { sub.destroy?.(); sub = null; }
     body.replaceChildren();
     renderModes();
-    // the full sūtra note belongs to "Understand"; elsewhere keep the header short
-    hero.classList.toggle('compact', tab !== 'learn');
+    // the lesson carries the sūtra note itself, so the header stays short
+    hero.classList.add('compact');
 
     if (tab === 'learn') {
       renderLearn();

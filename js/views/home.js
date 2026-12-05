@@ -42,7 +42,11 @@ export function mountHome(container, { profile }) {
 
   /* ---------- continue ---------- */
   const sutra = current.sutraId ? getSutra(current.sutraId) : null;
+  const corner = hamsaEl({ size: 70, pose: started ? 'idle' : 'celebrate' });
+  corner.classList.add('hamsa-corner');
+  corner.style.position = 'absolute';
   const continueCard = el('section', { class: 'continue', style: `--tc:${current.color};`, 'aria-label': 'continue learning' },
+    corner,
     el('div', {},
       el('div', { class: 'eyebrow' }, el('span', { class: 'dot' }),
         `${started ? 'Continue' : 'Start here'} · Realm ${curRealm.n} · ${curRealm.name}`),
@@ -158,21 +162,21 @@ export function mountHome(container, { profile }) {
         const isNow = t.id === current.id;
         const su = t.sutraId ? getSutra(t.sutraId) : null;
         return el('button', {
-          class: `lesson ${isStarted ? 'started' : ''} ${stars >= 1 ? 'earned' : ''} ${isNow ? 'is-current' : ''}`,
+          class: `tile ${isStarted ? 'started' : ''} ${stars >= 1 ? 'earned' : ''} ${isNow ? 'is-current' : ''}`,
+          style: `--tc:${t.color};`,
           'aria-label': `${t.title}, ${stars} of 3 stars, mastery ${m} percent`,
           onclick: () => { location.hash = `#/t/${t.id}${isNow && nx ? '/' + nx : ''}`; },
         },
-          el('span', { class: 'lesson-node', style: `--tc:${t.color};`, html: stars >= 1 ? icon('check') : String(t.order) }),
-          el('span', { style: 'min-width:0;' },
-            el('span', { class: 'lesson-title' }, t.title,
-              isNow ? el('span', { class: 'tag next' }, 'Up next') : null,
-              due ? el('span', { class: 'tag review', title: 'Memory fading — a short revisit restores it', html: icon('refresh') + 'Review' }) : null),
-            el('span', { class: 'lesson-sub', style: 'display:block;' },
-              su ? el('span', { class: 'iast' }, su.iast) : 'Supporting skill', ' · ', t.subtitle)),
-          el('span', { class: 'lesson-meta' },
-            stars > 0 ? starRow(stars) : null,
-            stepPips(steps, { next: isNow ? nx : null })),
-          el('span', { class: 'lesson-go icon', html: icon('chevRight') }));
+          el('span', { class: 't-num', html: stars >= 1 ? icon('check') : String(t.order) }),
+          isNow ? el('span', { class: 'sticker next' }, 'Up next')
+            : due ? el('span', { class: 'sticker review', title: 'Memory fading — a short revisit restores it', html: icon('refresh') + 'Review' })
+            : stars > 0 ? el('span', { class: 'sticker' }, '★'.repeat(stars)) : null,
+          el('span', { class: 't-stripe' }),
+          el('span', { class: 't-title' }, t.title),
+          el('span', { class: 't-sutra' }, su ? su.iast : 'Supporting skill'),
+          el('span', { class: 't-foot' },
+            stepPips(steps, { next: isNow ? nx : null }),
+            m > 0 ? el('span', { class: 'tiny', style: 'font-weight:800;font-family:var(--font-play);' }, `${m}%`) : null));
       }));
 
     const wrap = el('section', { class: `realm ${open[r.id] ? 'open' : ''} ${isCur ? 'is-current' : ''} ${isDone ? 'is-done' : ''}` });
