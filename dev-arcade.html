@@ -31,7 +31,7 @@ const fr = document.getElementById('fr');
 
 (async () => {
   try {
-    fr.src = '/#/';
+    fr.src = './#/';
     let d = await waitFor(() => fr.contentDocument.querySelector('.ax-hub') && fr.contentDocument);
     say('arcade hub loaded ✓');
     if (d.querySelectorAll('.ax-node').length !== 23) throw new Error('expected 23 level nodes');
