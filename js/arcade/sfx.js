@@ -6,7 +6,7 @@
  * tanpura drone under every level. Follows the app's sound switch.
  */
 import { soundEnabled } from '../engine/audio.js';
-import { santoor, santoorRun, pluck, tabla, tablaPhrase, bell, ghungroo, manjira, flute, swar, SA, droneStart, droneStop } from '../engine/nada.js';
+import { errorBuzz, santoor, santoorRun, pluck, tabla, tablaPhrase, bell, ghungroo, manjira, flute, swar, SA, droneStart, droneStop } from '../engine/nada.js';
 
 const safe = (fn) => (...args) => { if (!soundEnabled()) return; try { fn(...args); } catch { /* no audio */ } };
 
@@ -16,11 +16,8 @@ export const sfxHit = safe((combo = 0) => {
   santoor(swar(n), { vol: 0.26 });
   if (n >= 4) santoor(swar(n + 2), { t: 0.06, vol: 0.12 });
 });
-/** wrong answer — a soft muted slap and a sitar note sagging down. Never harsh. */
-export const sfxMiss = safe(() => {
-  tabla('ke', { vol: 0.13 });
-  pluck('sitar', swar(3, SA / 2), { t: 0.03, vol: 0.11, bend: [0.89, 0.06, 0.12], tone: 2400, dur: 1.1 });
-});
+/** wrong answer — a clear, short error buzz */
+export const sfxMiss = safe(() => errorBuzz());
 /** a bubble bursting — a tiny shiver of ghungroo */
 export const sfxPop = safe(() => ghungroo({ vol: 0.045, n: 4 }));
 export const sfxCoin = safe(() => { ghungroo({ vol: 0.06 }); santoor(swar(10), { t: 0.03, vol: 0.12 }); santoor(swar(12), { t: 0.1, vol: 0.12 }); });

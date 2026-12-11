@@ -1,9 +1,9 @@
 /**
  * App sound — the same Indian soundscape as the arcade (engine/nada.js):
- * santoor for a right answer, a soft tabla + sitar sag for a wrong one,
+ * santoor for a right answer, a short error buzz for a wrong one,
  * bansuri + temple bell for milestones, tabla "ti" for the race clock.
  */
-import { santoor, pluck, tabla, bell, flute, swar, SA } from './nada.js';
+import { santoor, tabla, bell, flute, swar, SA, errorBuzz } from './nada.js';
 
 let enabled = true;
 let streak = 0;
@@ -23,10 +23,7 @@ export function chimeCorrect() {
 export function chimeWrong() {
   streak = 0;
   if (!enabled) return;
-  try {
-    tabla('ke', { vol: 0.12 });
-    pluck('sitar', swar(3, SA / 2), { t: 0.03, vol: 0.1, bend: [0.89, 0.06, 0.12], tone: 2400, dur: 1.1 });
-  } catch { /* audio unavailable */ }
+  try { errorBuzz(); } catch { /* audio unavailable */ }
 }
 
 export function chimeLevel() {

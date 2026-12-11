@@ -227,6 +227,27 @@ export function flute(notes, { t = 0, vol = 0.12, vibrato = true } = {}) {
   return total;
 }
 
+/* ---------------- error ---------------- */
+/** A clear "that's wrong" cue: two short, low, buzzy notes stepping down,
+    each a slightly clashing pair (no bends, nothing comic). */
+export function errorBuzz({ t = 0, vol = 0.06 } = {}) {
+  const a = ac();
+  [[SA * 0.75, 0], [SA * 0.5625, 0.15]].forEach(([f, dt]) => {      // Pa → Ma, low octave
+    const t0 = now() + t + dt;
+    const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.7;
+    const g = a.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.006);
+    g.gain.setValueAtTime(vol, t0 + 0.09);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+    lp.connect(g).connect(bus(1, false));
+    [f, f * 1.059].forEach(fr => {                                   // a semitone clash = "error"
+      const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr;
+      o.connect(lp); o.start(t0); o.stop(t0 + 0.25);
+    });
+  });
+}
+
 /* ---------------- tanpura drone ---------------- */
 let droneTimer = null, droneBus = null;
 /** Pa · Sa · Sa · low-Sa, forever, very softly. */

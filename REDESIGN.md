@@ -189,7 +189,7 @@ No chiptune: every sound in the app is a synthesized Indian instrument (`js/engi
 | Moment | Instrument |
 |---|---|
 | Right answer | santoor — climbs the rāg as the combo grows |
-| Wrong answer | soft tabla "ke" + a sitar note sagging down (quieter than a right answer) |
+| Wrong answer | a short error buzz: two low notes stepping down, each a slightly clashing pair (0.4 s, no louder than a right answer) |
 | Taps, keypad, race clock | tabla "tin" / "ti" |
 | 3·2·1 · GO | tabla "na" · "dha" + temple bell |
 | Round change, unlocks, cards | santoor run up the rāg (+ bell) |
