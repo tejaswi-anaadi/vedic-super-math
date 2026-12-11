@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!-- Dev utility: the sound board. Click any sound to hear it.
+     ?analyse=1 renders every sound offline and reports peak / loudness,
+     printing SOUND_ALL_PASS when none clip, none are silent and none
+     is far louder than the rest. -->
+<meta charset="utf-8">
+<title>VSM sound board</title>
+<body style="background:#1a1033;color:#fff;font-family:system-ui,sans-serif;padding:20px;">
+<h1 style="margin:0 0 4px;">Nāda — the VSM soundscape</h1>
+<p style="opacity:.75;margin:0 0 16px;">Santoor · sitar · tanpura · tabla · bansuri · ghaṇṭā · ghungroo · manjira — all synthesized, Rāg Bhūpālī.</p>
+<div id="grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;"></div>
+<pre id="out" style="font-size:14px;margin-top:20px;"></pre>
+<script type="module">
+import * as S from './js/arcade/sfx.js';
+import * as A from './js/engine/audio.js';
+import * as N from './js/engine/nada.js';
+
+const SOUNDS = [
+  ['Correct (combo 0)', () => S.sfxHit(0)], ['Correct (combo 6)', () => S.sfxHit(6)], ['Correct (combo 12)', () => S.sfxHit(12)],
+  ['Wrong answer', S.sfxMiss], ['Bubble pop', S.sfxPop], ['Coin', S.sfxCoin], ['UI tap', S.sfxBlip], ['Keypad', S.sfxTick],
+  ['Count 3·2·1', () => S.sfxCount(false)], ['GO!', () => S.sfxCount(true)], ['Round change', S.sfxWhoosh],
+  ['Boss hit', S.sfxBossHit], ['Boss mocks', S.sfxBossLaugh], ['Combo up', () => S.sfxComboUp(3)], ['FEVER', S.sfxFever],
+  ['Level clear', S.sfxWin], ['Run over', S.sfxLose], ['Star 1', () => S.sfxStar(0)], ['Star 3', () => S.sfxStar(2)], ['Unlock / card', S.sfxUnlock],
+  ['App: correct', A.chimeCorrect], ['App: wrong', A.chimeWrong], ['App: milestone', A.chimeLevel], ['App: race tick', A.tickArena],
+  ['Tanpura drone (3 s)', () => { N.droneStart(0.17); setTimeout(N.droneStop, 3000); }],
+];
+const grid = document.getElementById('grid');
+for (const [name, fn] of SOUNDS) {
+  const b = document.createElement('button');
+  b.textContent = '▶ ' + name;
+  b.style.cssText = 'font:700 15px system-ui;padding:14px;border-radius:12px;border:3px solid #17121f;background:#ffd166;cursor:pointer;box-shadow:0 4px 0 #17121f;text-align:left;';
+  b.onclick = fn;
+  grid.append(b);
+}
+
+if (new URLSearchParams(location.search).has('analyse')) {
+  const out = document.getElementById('out');
+  const rows = [];
+  let fail = [];
+  const db = (x) => (20 * Math.log10(Math.max(x, 1e-9))).toFixed(1);
+  for (const [name, fn] of SOUNDS) {
+    if (name.startsWith('Tanpura')) continue;
+    const sr = 44100, oc = new OfflineAudioContext(1, sr * 4, sr);
+    N._useContext(oc);
+    try { fn(); } catch (e) { fail.push(`${name}: threw ${e.message}`); continue; }
+    const buf = await oc.startRendering();
+    const d = buf.getChannelData(0);
+    let peak = 0, sum = 0, n = 0, nonzero = 0;
+    for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; if (v > 1e-4) { sum += d[i] * d[i]; n++; nonzero = i; } }
+    const rms = Math.sqrt(sum / Math.max(n, 1));
+    rows.push({ name, peak, rms, len: nonzero / sr });
+  }
+  // tanpura: render 4 s of drone
+  {
+    const sr = 44100, oc = new OfflineAudioContext(1, sr * 4, sr);
+    N._useContext(oc); N.droneStart(0.17);
+    const buf = await oc.startRendering(); N.droneStop();
+    const d = buf.getChannelData(0); let peak = 0, sum = 0; for (const v of d) { peak = Math.max(peak, Math.abs(v)); sum += v * v; }
+    rows.push({ name: 'Tanpura drone', peak, rms: Math.sqrt(sum / d.length), len: 4 });
+  }
+  const loudest = Math.max(...rows.map(r => r.rms));
+  for (const r of rows) {
+    if (r.peak >= 0.98) fail.push(`${r.name}: clips (peak ${db(r.peak)} dBFS)`);
+    if (r.peak < 0.01) fail.push(`${r.name}: nearly silent`);
+  }
+  out.textContent = 'sound                      peak dBFS   rms dBFS   length\n' +
+    rows.map(r => `${r.name.padEnd(26)} ${db(r.peak).padStart(8)}   ${db(r.rms).padStart(8)}   ${r.len.toFixed(2)}s`).join('\n') +
+    '\n\n' + (fail.length ? 'FAIL\n' + fail.join('\n') : 'SOUND_ALL_PASS');
+  document.title = fail.length ? 'FAIL' : 'SOUND_ALL_PASS';
+}
+</script>

@@ -71,7 +71,8 @@ js/
     insight.js          Adaptive Learning Intelligence (error classifier + coach)
     quests.js           daily "Today's Three" quests
     motion.js           springs, count-ups, rangoli particle bursts, XP flight
-    audio.js            synthesized chimes (no audio assets)
+    audio.js            app sounds (santoor/tabla/bansuri via nada.js)
+    nada.js             the Indian instrument synthesizer (no audio assets)
     util.js             el() DOM helper, RNG, roundRect polyfill
   canvas/
     scenes.js           the Simulation theater: 6 bespoke scenes + a universal

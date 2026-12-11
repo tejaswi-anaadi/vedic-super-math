@@ -244,6 +244,7 @@ export function mountRun(root, { profile, tech = null, rush = false, hard = fals
     if (dead) return;
     paused = !paused;
     pausables.forEach(a => { try { paused ? a.pause() : a.play(); } catch { /* finished */ } });
+    if (paused) S.ambienceStop(); else S.ambienceStart();
     if (paused) {
       pauseEl = el('div', { class: 'ax-overlay' },
         el('div', { class: 'ax-panel pop' },
@@ -318,7 +319,7 @@ export function mountRun(root, { profile, tech = null, rush = false, hard = fals
         : el('div', { class: 'ax-sutra skill' }, el('div', { class: 'ax-sutra-kind' }, 'Abhyāsa · supporting skill'), el('div', { class: 'ax-meaning' }, tech.subtitle || tech.blurb)),
       cont);
     put(arena, el('div', { class: 'ax-center' }, card));
-    S.sfxBossHit();
+    S.sfxUnlock();   // santoor flourish + bell as the sūtra card lands
     await new Promise(r => { cont.onclick = r; keyHandlers.add(function k(e) { if (e.key === 'Enter' || e.key === ' ') { keyHandlers.delete(k); r(); } }); });
     if (dead) return;
     S.sfxBlip();
@@ -689,6 +690,7 @@ export function mountRun(root, { profile, tech = null, rush = false, hard = fals
   /* ============ the flow ============ */
   async function play() {
     renderHearts(); renderCombo(); renderPowers();
+    S.ambienceStart();
     if (!rush) {
       await intro(); if (dead) return;
       await roundIntro(1, 'BUBBLE POP', 'tap the right answer before it floats away', 'r1');
@@ -736,6 +738,7 @@ export function mountRun(root, { profile, tech = null, rush = false, hard = fals
     if (dead) return;
     dead = true;
     cancelAnimationFrame(raf);
+    S.ambienceStop();
     window.removeEventListener('keydown', onKey);
     pausables.forEach(a => { try { a.cancel(); } catch { /* */ } });
     clearTimeout(teachT);

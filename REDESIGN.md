@@ -172,7 +172,7 @@ The app's front door is now an arcade game (`#/`); the learning path moved to `#
 
 - **Hub**: marquee with the sūtra ticker, loot bar (coins · stars · cards), a giant PLAY button for the next level, daily chest, Saṅgama Rush, card album, power-up shop, household high scores, and six worlds = the six realms, with one level per technique.
 - **A level** (`#/arcade/play/<id>`, full screen): the sūtra card slams in → *the trick* is flashed step by step from the generator's own steps → **Bubble Pop** (tap the right answer before it floats away) → **Zap** (true/false) → **Boss**: *Granthi, the Knot* — type answers to untie it; when beaten it straightens into a golden thread (sūtra = thread).
-- Juice: combo multiplier ×1–×5, FEVER at 15 (double points), score pop-ups, sparks/confetti/coin canvas, screen shake, synthesized chiptune SFX, continue-countdown (60 coins), 3 hearts.
+- Juice: combo multiplier ×1–×5, FEVER at 15 (double points), score pop-ups, sparks/confetti/coin canvas, screen shake, continue-countdown (60 coins), 3 hearts.
 - **It still teaches**: wrong options are the technique's named misconception traps; picking one shows the named slip ("You ADDED the deviations…"); a missed boss question shows the answer and the first steps. Boss answers are recorded as real attempts, so mastery and the Darpaṇa mirror see them.
 - Stars: ★ untie the boss · ★★ lose ≤ 1 heart · ★★★ flawless with 85%+ accuracy. 3★ unlocks **Hard** mode (bands 3–4).
 - **Sūtra cards**: one per sūtra the game teaches (12) + one per supporting skill (5) = 17; clear a level to win its card, 3★ makes it foil. All text comes from `sutras.js` — nothing invented.
@@ -181,3 +181,23 @@ The app's front door is now an arcade game (`#/`); the learning path moved to `#
 - Coins only come from playing. No purchases.
 - Storage: `profile.arcade` inside the same `vsm.v1` key (backwards compatible).
 - Files: `js/arcade/{hub,run,store,fx,sfx}.js`, `css/arcade.css`; test page `dev-arcade.html` → `ARCADE_ALL_PASS`.
+
+### Sound — Nāda, an Indian soundscape (whole app)
+
+No chiptune: every sound in the app is a synthesized Indian instrument (`js/engine/nada.js`, no audio files), tuned to one Sa (C♯) in Rāg Bhūpālī so overlapping sounds stay consonant.
+
+| Moment | Instrument |
+|---|---|
+| Right answer | santoor — climbs the rāg as the combo grows |
+| Wrong answer | soft tabla "ke" + a sitar note sagging down (quieter than a right answer) |
+| Taps, keypad, race clock | tabla "tin" / "ti" |
+| 3·2·1 · GO | tabla "na" · "dha" + temple bell |
+| Round change, unlocks, cards | santoor run up the rāg (+ bell) |
+| Boss hit / boss mocking | tabla "dha" + manjira / sitar meend wobble + bayan gumki |
+| Combo, FEVER | santoor arpeggios, tabla roll, ghungroo, manjira |
+| Coins, bubbles | ghungroo |
+| Stars | temple bells (Sa, Ga, Pa) |
+| Level clear / run over | bansuri phrase in Bhūpālī / a gentle falling bansuri phrase |
+| Under every level | tanpura drone (Pa–Sa–Sa–Sa), pauses with the game |
+
+`dev-sound.html` is a sound board to audition every sound; `?analyse=1` renders each offline and checks levels (`SOUND_ALL_PASS`).

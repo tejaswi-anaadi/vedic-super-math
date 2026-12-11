@@ -176,6 +176,7 @@ scaffolding, mastery, arena, ghosts, daily mixing — picks it up automatically.
   arena.
 - `/dev-arcade.html` — a bot plays a full arcade level through the real UI and
   checks stars, coins, sūtra card and recorded attempts (`ARCADE_ALL_PASS`).
+- `/dev-sound.html` — sound board for the Indian soundscape (`?analyse=1` checks levels).
 - `/dev-seed.html` — seeds a demo learner (asks before overwriting data).
 
 ## Structure

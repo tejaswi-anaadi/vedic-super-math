@@ -1,60 +1,45 @@
 /**
- * Synthesized sound — no assets. Soft, temple-bell-adjacent chimes.
- * Everything routed through a master gain so it stays gentle.
+ * App sound — the same Indian soundscape as the arcade (engine/nada.js):
+ * santoor for a right answer, a soft tabla + sitar sag for a wrong one,
+ * bansuri + temple bell for milestones, tabla "ti" for the race clock.
  */
+import { santoor, pluck, tabla, bell, flute, swar, SA } from './nada.js';
 
-let ctx = null;
 let enabled = true;
-
-function ac() {
-  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
-  return ctx;
-}
+let streak = 0;
 
 export function setSoundEnabled(on) { enabled = on; }
 export const soundEnabled = () => enabled;
 
-function bell(freq, t0, dur, gain) {
-  const a = ac();
-  const osc = a.createOscillator();
-  const g = a.createGain();
-  osc.type = 'sine';
-  osc.frequency.value = freq;
-  g.gain.setValueAtTime(0, t0);
-  g.gain.linearRampToValueAtTime(gain, t0 + 0.012);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  osc.connect(g).connect(a.destination);
-  osc.start(t0);
-  osc.stop(t0 + dur + 0.05);
-}
-
 export function chimeCorrect() {
   if (!enabled) return;
   try {
-    const t = ac().currentTime;
-    bell(660, t, 0.5, 0.06);
-    bell(990, t + 0.06, 0.6, 0.045);
+    const n = Math.min(streak++, 7);          // consecutive rights climb the rāg
+    santoor(swar(2 + n), { vol: 0.18 });
+    santoor(swar(4 + n), { t: 0.07, vol: 0.12 });
   } catch { /* audio unavailable */ }
 }
 
 export function chimeWrong() {
+  streak = 0;
   if (!enabled) return;
   try {
-    const t = ac().currentTime;
-    bell(220, t, 0.25, 0.05);
+    tabla('ke', { vol: 0.12 });
+    pluck('sitar', swar(3, SA / 2), { t: 0.03, vol: 0.1, bend: [0.89, 0.06, 0.12], tone: 2400, dur: 1.1 });
   } catch { /* audio unavailable */ }
 }
 
 export function chimeLevel() {
+  streak = 0;
   if (!enabled) return;
   try {
-    const t = ac().currentTime;
-    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(f, t + i * 0.09, 0.8, 0.05));
+    const d = flute([[swar(2), 0.14], [swar(3), 0.14], [swar(4), 0.14], [swar(5), 0.7]], { vol: 0.09 });
+    tabla('dha', { t: d - 0.7, vol: 0.17 });
+    bell(SA * 2, { t: d - 0.7, vol: 0.1, dur: 2 });
   } catch { /* audio unavailable */ }
 }
 
 export function tickArena() {
   if (!enabled) return;
-  try { bell(880, ac().currentTime, 0.08, 0.025); } catch { /* */ }
+  try { tabla('ti', { vol: 0.1 }); } catch { /* */ }
 }
