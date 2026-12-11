@@ -182,6 +182,10 @@ Two known OCR slips in source tables are already flagged in-app (Kośa view):
   stay green.
 - **`/dev-flow.html`** — drives the real practice + arena UI headlessly and
   prints `E2E_ALL_PASS`.
+- **`/dev-arcade.html`** — a bot plays one full arcade level (bubble pop →
+  zap → boss) through the real UI, checks stars/coins/card/attempts, then
+  opens the Rush and the card album. Prints `ARCADE_ALL_PASS` (~1 minute;
+  keep the tab visible, background tabs throttle animations).
 - **`/dev-seed.html?to=#/t/eleven&theme=bodha`** — seeds a demo learner and
   jumps to any route/theme, so you can see populated states instantly.
 

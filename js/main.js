@@ -26,6 +26,8 @@ import { mountKosha } from './views/kosha.js';
 import { mountProfile } from './views/profile.js';
 import { mountPractice } from './views/practice.js';
 import { mountArena } from './views/arena.js';
+import { mountArcade, mountCards } from './arcade/hub.js';
+import { mountRun } from './arcade/run.js';
 
 const app = document.getElementById('app');
 let view = null;
@@ -88,7 +90,8 @@ function showGate() {
 /* ================= app shell ================= */
 
 const NAV = [
-  { id: 'learn', ico: 'home', to: '#/', label: 'Learn', match: h => h === '#/' || h === '#' || h === '' || h.startsWith('#/t/') },
+  { id: 'arcade', ico: 'star', to: '#/', label: 'Arcade', match: h => h === '#/' || h === '#' || h === '' || h.startsWith('#/arcade') },
+  { id: 'learn', ico: 'path', to: '#/learn', label: 'Learn', match: h => h.startsWith('#/learn') || h.startsWith('#/t/') },
   { id: 'daily', ico: 'lamp', to: '#/sandhya', label: 'Daily', long: 'Daily practice', match: h => h.startsWith('#/sandhya') },
   { id: 'arena', ico: 'bolt', to: '#/arena/sangama', label: 'Arena', match: h => h.startsWith('#/arena') },
   { id: 'library', ico: 'library', to: '#/kosha', label: 'Library', match: h => h.startsWith('#/kosha') },
@@ -216,7 +219,32 @@ function route() {
     let narrow = false;
     let mount = null;
 
-    if (parts.length === 0) {
+    // full-screen arcade runs: no app chrome at all
+    if (parts[0] === 'arcade' && (parts[1] === 'play' || parts[1] === 'rush')) {
+      const tech = parts[1] === 'play' ? getTechnique(parts[2]) : null;
+      if (parts[1] === 'play' && !tech) { go('#/'); return; }
+      const holder = el('div', { class: 'ax-holder' });
+      app.replaceChildren(holder);
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      view = mountRun(holder, {
+        profile, tech, rush: parts[1] === 'rush', hard: parts[3] === 'hard',
+        onExit: () => go('#/'),
+        onNext: (t, opt = {}) => {
+          const h = t === 'rush' ? '#/arcade/rush' : `#/arcade/play/${t.id}${opt.hard ? '/hard' : ''}`;
+          if (location.hash === h) route(); else go(h);
+        },
+      });
+      return;
+    }
+
+    let titleArcade = false;
+    if (parts.length === 0 || (parts[0] === 'arcade' && !parts[1])) {
+      title = 'Arcade'; titleArcade = true;
+      mount = c => mountArcade(c, { profile });
+    } else if (parts[0] === 'arcade' && parts[1] === 'cards') {
+      title = 'Sūtra cards';
+      mount = c => mountCards(c, { profile });
+    } else if (parts[0] === 'learn') {
       mount = c => mountHome(c, { profile });
     } else if (parts[0] === 't' && parts[1]) {
       const tech = getTechnique(parts[1]);
@@ -239,7 +267,7 @@ function route() {
       go('#/'); return;
     }
 
-    const content = el('main', { class: `content view-enter ${narrow ? 'narrow' : ''}` });
+    const content = el('main', { class: `content view-enter ${narrow ? 'narrow' : ''} ${titleArcade ? 'is-arcade' : ''}` });
     const bar = topbar(profile, title);
     app.replaceChildren(
       el('div', { class: 'layout' }, sidebar(profile, hash), el('div', { class: 'main' }, bar, content)),
@@ -289,7 +317,7 @@ function mountSandhya(container, { profile }) {
             el('div', { class: 'stat-tile' }, el('div', { class: 'val' }, String(profile.daily.streak)), el('div', { class: 'lbl' }, 'day streak')),
             el('div', { class: 'stat-tile' }, el('div', { class: 'val' }, `${Math.round((correct / total) * 100)}%`), el('div', { class: 'lbl' }, 'accuracy'))),
           el('div', { class: 'btn-row' },
-            el('button', { class: 'btn primary', onclick: () => go('#/') }, 'Back to Learn'))));
+            el('button', { class: 'btn primary', onclick: () => go('#/learn') }, 'Back to Learn'))));
     },
   });
 }

@@ -14,6 +14,7 @@ import { addXp, persist, techRecord } from '../engine/state.js';
 import { chimeCorrect, chimeWrong, chimeLevel, tickArena } from '../engine/audio.js';
 import { icon } from '../ui/icons.js';
 import { mountMatch } from './match.js';
+import { ORDERED } from '../data/realms.js';
 
 const GAMES = [
   { id: 'dhara', ico: 'comet', title: 'Dhārā', tag: 'the falling stream', desc: 'Problems drift down like leaves. Answer before they touch the water — the stream quickens.' },
@@ -37,8 +38,15 @@ export function mountPlay(container, { tech, profile }) {
         el('span', { class: 'play-title' }, g.title),
         el('span', { class: 'play-tag' }, g.tag),
         el('span', { class: 'play-desc' }, g.desc))));
+    const lvl = ORDERED.findIndex(t => t.id === tech.id) + 1;
+    const arcade = el('button', { class: 'arcade-cta', style: `--tc:${tech.color};`, onclick: () => { location.hash = `#/arcade/play/${tech.id}`; } },
+      el('span', { class: 'arcade-cta-tag' }, `ARCADE · LEVEL ${lvl}`),
+      el('b', {}, 'Play it as an arcade level'),
+      el('span', { class: 'arcade-cta-sub' }, 'Bubble pop, zap, then a boss fight — stars, coins and a sūtra card.'),
+      el('span', { class: 'arcade-cta-go' }, '▶'));
     wrap.replaceChildren(
-      el('p', { class: 'play-intro' }, `Six ways to play ${tech.title}. Every game earns XP.`),
+      arcade,
+      el('p', { class: 'play-intro' }, `Or pick one of six quick games for ${tech.title}. Every game earns XP.`),
       grid);
     stagger([...grid.children], { step: 70 });
   }

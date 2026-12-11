@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- Dev utility: arcade end-to-end test. Loads the real app in an iframe,
+     plays one full level (trick → bubble pop → zap → boss) through the
+     actual UI with a bot, then checks the saved stars, score, coins and
+     sūtra card. Also loads the hub and the Saṅgama Rush. Prints
+     ARCADE_ALL_PASS when everything holds. -->
+<meta charset="utf-8">
+<body style="background:#111;color:#eee;font-family:monospace;">
+<pre id="out" style="font-size:18px;">running… (about 60 seconds)</pre>
+<iframe id="fr" style="width:1100px;height:760px;border:1px solid #444;"></iframe>
+<script>
+const out = document.getElementById('out');
+const log = [];
+const say = (s) => { log.push(s); out.textContent = log.join('\n'); };
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+async function waitFor(fn, ms = 15000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) { try { const v = fn(); if (v) return v; } catch { /* */ } await sleep(80); }
+  throw new Error('timeout waiting');
+}
+const TID = new URLSearchParams(location.search).get('t') || 'nearbase-mult';
+
+localStorage.setItem('vsm.v1', JSON.stringify({
+  currentId: 'parc',
+  profiles: { parc: {
+    id: 'parc', name: 'Arcade', createdAt: Date.now(), lastSeen: Date.now(),
+    xp: 0, sound: false, techniques: {}, daily: { lastDate: null, streak: 0, doneToday: false },
+  } },
+}));
+const fr = document.getElementById('fr');
+
+(async () => {
+  try {
+    fr.src = '/#/';
+    let d = await waitFor(() => fr.contentDocument.querySelector('.ax-hub') && fr.contentDocument);
+    say('arcade hub loaded ✓');
+    if (d.querySelectorAll('.ax-node').length !== 23) throw new Error('expected 23 level nodes');
+    say('23 levels on the map ✓');
+    if (d.querySelector('.ax-node.locked') === null) throw new Error('expected some locked levels');
+    say('locks shown for unplayed levels ✓');
+
+    fr.contentWindow.location.hash = `#/arcade/play/${TID}`;
+    const w = fr.contentWindow;
+    d = fr.contentDocument;
+    await waitFor(() => d.querySelector('.ax-intro-card'));
+    say('intro card (sūtra) shown ✓');
+    let pops = 0, zaps = 0, hits = 0;
+    const bot = setInterval(() => {
+      const q = (s) => d.querySelector(s);
+      const go = [...d.querySelectorAll('.ax-btn.go')].find(b => /trick|ready/i.test(b.textContent) && b.style.visibility !== 'hidden');
+      if (go) { go.click(); return; }
+      const bs = [...d.querySelectorAll('.ax-bubble:not(:disabled)')];
+      if (bs.length) { const r = bs.find(b => b._o && b._o.ok); if (r && r.getBoundingClientRect().top < w.innerHeight * 0.6) { r.click(); pops++; } return; }
+      const c = q('.ax-zap-card.in');
+      if (c && c._truth !== undefined && !c._done) { c._done = 1; setTimeout(() => { (c._truth ? q('.ax-zap-btn.yes') : q('.ax-zap-btn.no')).click(); zaps++; }, 200); return; }
+      const bq = q('.ax-boss-q');
+      if (bq && bq._answer && bq._done !== bq._answer + bq.textContent) {
+        bq._done = bq._answer + bq.textContent;
+        const a = bq._answer;
+        setTimeout(() => { for (const ch of a) w.dispatchEvent(new w.KeyboardEvent('keydown', { key: ch })); w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' })); hits++; }, 300);
+      }
+    }, 150);
+    await waitFor(() => d.querySelector('.ax-results'), 120000);
+    clearInterval(bot);
+    say(`played: ${pops} bubbles, ${zaps} zaps, ${hits} boss hits ✓`);
+    if (!/LEVEL CLEAR/.test(d.querySelector('.ax-res-title').textContent)) throw new Error('level not cleared');
+    say('LEVEL CLEAR ✓');
+    await sleep(2500);
+    const db = JSON.parse(localStorage.getItem('vsm.v1'));
+    const p = db.profiles.parc;
+    const rec = p.arcade.levels[TID];
+    if (!rec || rec.stars !== 3) throw new Error('expected 3 stars, got ' + JSON.stringify(rec));
+    say(`saved: 3 stars, best ${rec.best} ✓`);
+    if (!(p.arcade.coins > 50)) throw new Error('coins not awarded');
+    say(`coins: ${p.arcade.coins} ✓`);
+    if (!Object.values(p.arcade.cards).includes('foil')) throw new Error('foil card not granted');
+    say('foil sūtra card granted ✓');
+    if (!(p.techniques[TID] && p.techniques[TID].totalAttempts >= 5)) throw new Error('boss answers not recorded as attempts');
+    say(`boss answers recorded for mastery: ${p.techniques[TID].totalAttempts} ✓`);
+    if (!(p.xp > 0)) throw new Error('no XP');
+    say(`xp: ${p.xp} ✓`);
+    await waitFor(() => d.querySelector('.ax-earned .sutra-card'), 15000);
+    say('card reveal shown ✓');
+
+    w.location.hash = '#/arcade/rush';
+    await waitFor(() => d.querySelector('.ax-bubble') || d.querySelector('.ax-round b'), 20000);
+    say('Saṅgama Rush starts ✓');
+    w.location.hash = '#/arcade/cards';
+    await waitFor(() => d.querySelectorAll('.ax-album .sutra-card').length === 17);
+    say('card album: 17 cards ✓');
+    say('ARCADE_ALL_PASS');
+    document.title = 'ARCADE_ALL_PASS';
+  } catch (e) {
+    say('FAIL: ' + e.message);
+    document.title = 'FAIL';
+  }
+})();
+</script>

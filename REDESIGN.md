@@ -133,3 +133,51 @@ the first time earns 15 XP plus 1 per first-try answer (max 25); replays earn no
 Because lessons are generated, a new technique added to `data/techniques.js`
 gets a full lesson automatically. Screens that need data a technique lacks
 (e.g. no `traps`) are skipped.
+
+---
+
+## 7. Feature audit — is everything from the original (v7) still here? (2026-12)
+
+Compared `v7-final` (the last pre-redesign build) against `main` (v9), feature by feature.
+
+| Original feature | Status in v9 | Where |
+|---|---|---|
+| 23 techniques in 6 realms, technique-as-data generators, traps, steps | ✅ unchanged (`ALL_PASS 23 × 4 × 800`) | `js/data/techniques.js` |
+| Sūtra / sub-sūtra mapping and Devanāgarī (fidelity rule) | ✅ unchanged | `js/data/sutras.js` |
+| Five-step loop per technique: Understand · Simulation · Practise · Play · Race | ✅ all five tabs; now shows done/next per step | `views/technique.js` |
+| Understand (learn panels + "why it works") | ✅ every panel, worked example and "why" is used, now as an interactive lesson | `engine/lesson.js`, `views/lesson.js` |
+| Simulation: 6 bespoke canvas scenes + universal walkthrough for the rest | ✅ unchanged | `canvas/scenes.js` |
+| **6-game arcade per technique** — Dhārā, Sopāna, Yantra, Vega, Truṭi, Smṛti | ✅ all six, for all 23 techniques | `views/play.js`, `views/match.js` |
+| Adaptive practice: waves of 5, fading scaffold, "peek", golden problems (3× XP), trap-named feedback | ✅ unchanged | `views/practice.js` |
+| Arena: 60-second race vs your ghost, combo flame, rematch | ✅ ("Rematch" renamed "Race again") | `views/arena.js` |
+| Saṅgama mixed arena | ✅ | `#/arena/sangama` |
+| Daily sādhanā (12 problems, 3 weakest, lamp, streak with grace) | ✅ ("Daily practice") | `main.js` |
+| Today's three quests | ✅ (now on the Today card) | `engine/quests.js` |
+| Darpaṇa adaptive mirror (accuracy, speed, hesitation, error class, retention, review-due) | ✅ | `engine/insight.js`, Progress → Overview |
+| Sūtra Kośa library (16 + 13, OCR-slip notes) | ✅ ("Library") | `views/kosha.js` |
+| Profiles on one device, avatars, ranks, speed sparkline, arena bests | ✅ (Progress tabs) | `views/profile.js` |
+| Haṁsa guide + tips, review-due stickers on the path | ✅ | `views/home.js` |
+| Day / night themes, sound toggle, reduced-motion | ✅ | top bar |
+| Scrolling sūtra ticker | ⚠️ removed from the top bar in v8 — **restored in the Arcade marquee** | `arcade/hub.js` |
+| Ambient "cosmos" drifting-glyph background | ⚠️ not started any more (`startCosmos` is still in the code, unused); the arcade has its own drifting glyphs | `canvas/cosmos.js` |
+| Kolam-weave profile art | — was on the SPEC roadmap; v7 never shipped it either | — |
+
+Net: nothing the learner could do in v7 is gone. Two pieces of ambient decoration were dropped in v8; one is back.
+
+---
+
+## 8. The Arcade (branch `arcade`)
+
+The app's front door is now an arcade game (`#/`); the learning path moved to `#/learn` and is unchanged.
+
+- **Hub**: marquee with the sūtra ticker, loot bar (coins · stars · cards), a giant PLAY button for the next level, daily chest, Saṅgama Rush, card album, power-up shop, household high scores, and six worlds = the six realms, with one level per technique.
+- **A level** (`#/arcade/play/<id>`, full screen): the sūtra card slams in → *the trick* is flashed step by step from the generator's own steps → **Bubble Pop** (tap the right answer before it floats away) → **Zap** (true/false) → **Boss**: *Granthi, the Knot* — type answers to untie it; when beaten it straightens into a golden thread (sūtra = thread).
+- Juice: combo multiplier ×1–×5, FEVER at 15 (double points), score pop-ups, sparks/confetti/coin canvas, screen shake, synthesized chiptune SFX, continue-countdown (60 coins), 3 hearts.
+- **It still teaches**: wrong options are the technique's named misconception traps; picking one shows the named slip ("You ADDED the deviations…"); a missed boss question shows the answer and the first steps. Boss answers are recorded as real attempts, so mastery and the Darpaṇa mirror see them.
+- Stars: ★ untie the boss · ★★ lose ≤ 1 heart · ★★★ flawless with 85%+ accuracy. 3★ unlocks **Hard** mode (bands 3–4).
+- **Sūtra cards**: one per sūtra the game teaches (12) + one per supporting skill (5) = 17; clear a level to win its card, 3★ makes it foil. All text comes from `sutras.js` — nothing invented.
+- **Saṅgama Rush** (`#/arcade/rush`): endless waves mixing every cleared technique, getting faster; +1 heart per wave survived; high-score table across the profiles on the device.
+- Levels unlock by clearing the previous one **or** by finishing that technique's lesson in Learn, so the arcade never blocks learning.
+- Coins only come from playing. No purchases.
+- Storage: `profile.arcade` inside the same `vsm.v1` key (backwards compatible).
+- Files: `js/arcade/{hub,run,store,fx,sfx}.js`, `css/arcade.css`; test page `dev-arcade.html` → `ARCADE_ALL_PASS`.

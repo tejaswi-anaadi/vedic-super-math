@@ -226,7 +226,7 @@ export function mountArena(container, { tech = null, profile }) {
           statTile(`+${xpTotal}`, 'xp earned')),
         el('div', { class: 'btn-row', style: 'margin-top:6px;' },
           el('button', { class: 'btn primary', onclick: () => { wrap.replaceChildren(); showPre(); } }, 'Race again'),
-          el('button', { class: 'btn ghosty', onclick: () => { location.hash = mixed ? '#/' : `#/t/${tech.id}/practice`; } }, mixed ? 'Back to Learn' : 'Back to practice'))));
+          el('button', { class: 'btn ghosty', onclick: () => { location.hash = mixed ? '#/learn' : `#/t/${tech.id}/practice`; } }, mixed ? 'Back to Learn' : 'Back to practice'))));
     countUp(seal, score, { ms: 900 });
   }
 

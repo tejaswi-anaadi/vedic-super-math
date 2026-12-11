@@ -26,12 +26,21 @@ python3 serve.py            # no-cache static server on :8732
 
 or double-click `Start VSM.command` (macOS).
 
+## The Arcade (front door)
+
+Open the app and you land in an arcade: every technique is a level — see the
+trick, pop the right bubbles, zap the fake answers, then type answers to untie
+the boss, *Granthi the Knot*. Stars, coins, combos, FEVER mode, power-ups, a
+daily chest, collectible sūtra cards and an endless **Saṅgama Rush**. The
+learning path (lessons, simulations, practice, games, race) is one tab away
+at `#/learn`. Details: **REDESIGN.md §8**.
+
 ## v8 — the "Prasāda" redesign
 
 The interface was rebuilt for clarity and motivation — same realms, techniques
 and five-step loop, new navigation, visual system and rewards (daily goal,
 streak, achievements, levels, step tracking). The audit and the full list of
-changes are in **REDESIGN.md**. The v7 look lives on the `master` branch.
+changes are in **REDESIGN.md**. The v7 build is tagged `v7-final`.
 
 ## What's inside (content, unchanged since v7)
 
@@ -165,6 +174,8 @@ scaffolding, mastery, arena, ghosts, daily mixing — picks it up automatically.
   asserted, steps must end in the answer.
 - `/dev-flow.html` — end-to-end smoke test driving the real practice UI and
   arena.
+- `/dev-arcade.html` — a bot plays a full arcade level through the real UI and
+  checks stars, coins, sūtra card and recorded attempts (`ARCADE_ALL_PASS`).
 - `/dev-seed.html` — seeds a demo learner (asks before overwriting data).
 
 ## Structure

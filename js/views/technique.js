@@ -30,7 +30,7 @@ export function mountTechnique(container, { tech, profile, tab = null }) {
 
   /* ---------- breadcrumb ---------- */
   const crumbs = el('nav', { class: 'crumbs', 'aria-label': 'breadcrumb' },
-    el('button', { onclick: () => { location.hash = '#/'; } }, el('span', { class: 'icon', html: icon('arrowLeft') }), 'Learn'),
+    el('button', { onclick: () => { location.hash = '#/learn'; } }, el('span', { class: 'icon', html: icon('arrowLeft') }), 'Learn'),
     el('span', { class: 'sep' }, '/'),
     el('span', {}, `Realm ${realm.n} · ${realm.name}`));
 

@@ -13,6 +13,7 @@ function ac() {
 }
 
 export function setSoundEnabled(on) { enabled = on; }
+export const soundEnabled = () => enabled;
 
 function bell(freq, t0, dur, gain) {
   const a = ac();
